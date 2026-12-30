@@ -2,7 +2,7 @@
 
 Mechanical Engineering student at Penn State (Class of 2029).
 
-**Live site:** https://justinhnat.github.io/portfolio/
+**Live site:** https://justinhnat.github.io/JHPortfolio/
 
 ## Projects
 - **Eco-Friendly Pavilion**: EDSGN 100 team design
