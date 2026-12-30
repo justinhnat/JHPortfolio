@@ -409,6 +409,7 @@ nav{
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
+.shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
 .shots figcaption{font-size:.7rem;opacity:.7;margin-top:.3rem;}
 .viewer.model .v-controls{flex-wrap:wrap;}
 .duo .cinfo{padding:1.5rem;justify-content:flex-start;align-self:start;}
@@ -895,7 +896,6 @@ body::after{
       <div class="v-controls">
         <button type="button" class="vbtn" data-act="dividers" aria-pressed="false">Dividers down</button>
         <button type="button" class="vbtn" data-act="extenders" aria-pressed="false">Extenders in</button>
-        <button type="button" class="vbtn" data-act="chairs" aria-pressed="false">Hide chairs</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1037,6 +1037,10 @@ body::after{
       <h3>Door Stopper</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag mag">Everyday Use</span></div>
       <p>Holds my door open, so I can step out while my phone charges or make my room more inviting. It snaps on easily, fits perfectly and has rubber on the bottom. I've used it through my first and second year.</p>
+      <div class="shots">
+        <figure><img src="door-stopper-slicer.jpg" alt="Door stopper sliced in PrusaSlicer" loading="lazy"><figcaption>Sliced in PrusaSlicer</figcaption></figure>
+        <figure><div class="soon">Photo coming soon</div><figcaption>Printed version</figcaption></figure>
+      </div>
     </div>
   </article>
   </div>
@@ -1448,11 +1452,6 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   if(box.id==='table'){
     for(const [act,k] of [['dividers','d'],['extenders','e']]) box.querySelector('[data-act='+act+']').addEventListener('click',()=>{
       const on=!group(k).every(p=>p.on); group(k).forEach(p=>p.on=on); sync();
-    });
-    const chairBtn=box.querySelector('[data-act=chairs]');
-    chairBtn.addEventListener('click',()=>{
-      const hide=chairBtn.getAttribute('aria-pressed')!=='true';
-      chairs.forEach(o=>o.visible=!hide); chairBtn.setAttribute('aria-pressed',hide);
     });
   }
   // which divider or extender was clicked
