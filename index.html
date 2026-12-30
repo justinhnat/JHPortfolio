@@ -411,7 +411,7 @@ nav{
 .shapes .vbtn{min-width:2.6rem;}
 .viewer.model .v-controls{right:14px;}
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
-@media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}}
+@media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}#lion .v-hint{display:none;}}
 .items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
@@ -992,6 +992,7 @@ body::after{
         <button type="button" class="vbtn" data-item="dagger" aria-pressed="false">Dagger</button>
       </div>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="explode" aria-pressed="false">Take apart</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1386,10 +1387,12 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
-    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
-    grid.material.transparent=true; grid.material.opacity=.07;
-    grid.position.y=-d.y/2*1.02; turn.add(grid);
+    const floor=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
+    floor.material.transparent=true; floor.material.opacity=.07;
+    floor.position.y=-d.y/2*1.02; turn.add(floor);
+    grid=floor; gridY=floor.position.y;
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
+    baseScale=turn.scale.x;
     if('fit' in box.dataset){ pts=verts; fit(); }
   });
 
@@ -1503,7 +1506,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   }
 
   // Lion: whichever item you pick goes in its hand, and the trophy takes the empty spot
-  let items=null;
+  let items=null, layers=[], burst=0, baseScale=1, grid=null, gridY=0;
   function setupLion(m,c){
     const V=(x,y,z)=>new THREE.Vector3(x,y,z);
     const meshes=[]; m.traverse(o=>{ if(o.isMesh) meshes.push(o); });
@@ -1515,7 +1518,8 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     for(const [k,p] of Object.entries(Object.assign({trophy:hand},spots))){
       const g=new THREE.Group(); g.position.copy(p); m.add(g);
       const q=new THREE.Quaternion();
-      items[k]={g,home:p,from:{p:p.clone(),q:q.clone()},to:{p:p.clone(),q},t:1};
+      const h=k==='trophy'?1:0;   // h: 1 = in the hand
+      items[k]={g,home:p,from:{p:p.clone(),q:q.clone(),h},to:{p:p.clone(),q,h},t:1};
     }
     m.updateMatrixWorld(true);
     for(const o of meshes){
@@ -1525,30 +1529,49 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       let k=null;
       if(Math.abs(p.x-.0014)<.004) k=p.y>.1?'saber':p.y>.066?'shield':p.y>.03?'phones':'dagger';
       else if(bb.max.x<-.065&&bb.min.z>.045&&bb.max.z<.07) k='trophy';
-      if(k) items[k].g.attach(o);
+      if(k){ items[k].g.attach(o); continue; }
+      // how far each part lifts when taken apart: head, scarf, body, goalpost (base stays)
+      let lift=0;
+      if(bb.max.z>.105&&p.y<.06&&bb.max.x<-.02) lift=.135;
+      else if(bb.min.z>.07&&bb.max.z<.105&&p.y<.06) lift=.092;
+      else if(bb.min.z>.009&&bb.max.z>.02&&bb.max.x<0) lift=p.y<.075?.052:.03;
+      if(lift){ m.attach(o); layers.push({o,lift,z:o.position.z}); }
     }
     m.rotation.x=-Math.PI/2; m.position.copy(c).negate(); m.updateMatrixWorld(true);
+    const apart=box.querySelector('[data-act=explode]');
+    apart.addEventListener('click',()=>apart.setAttribute('aria-pressed',apart.getAttribute('aria-pressed')!=='true'));
     const hold=name=>{
       for(const [k,it] of Object.entries(items)){
         let p=it.home, q=new THREE.Quaternion();
+        const h=k===name?1:0;
         if(k===name&&k!=='trophy'){ p=hand; q=tilt.clone(); }
         if(k==='trophy'&&name!=='trophy'){ p=spots[name]; q=tilt.clone().invert(); }
         if(p.equals(it.to.p)) continue;
-        it.from={p:it.g.position.clone(),q:it.g.quaternion.clone()}; it.to={p:p.clone(),q}; it.t=0;
+        const e=it.t*it.t*(3-2*it.t), now=new THREE.Vector3().lerpVectors(it.from.p,it.to.p,e);
+        now.z+=Math.sin(Math.PI*e)*.11;
+        it.from={p:now,q:it.g.quaternion.clone(),h:it.from.h+(it.to.h-it.from.h)*e}; it.to={p:p.clone(),q,h}; it.t=0;
       }
       box.querySelectorAll('[data-item]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.item===name));
     };
     box.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>hold(b.dataset.item)));
   }
   function moveItems(){
+    burst+=(pressed('explode')-burst)*.07;
+    for(const l of layers) l.o.position.z=l.z+l.lift*burst;
+    const out=new THREE.Vector3(-.431,-.895,.118).multiplyScalar(.025); out.z+=.052;   // pulled out of the lifted hand
     for(const it of Object.values(items)){
-      if(it.t>=1) continue;
       it.t=Math.min(1,it.t+.02);
-      const e=it.t*it.t*(3-2*it.t);
+      const e=it.t*it.t*(3-2*it.t), h=it.from.h+(it.to.h-it.from.h)*e;
       it.g.position.lerpVectors(it.from.p,it.to.p,e);
       it.g.position.z+=Math.sin(Math.PI*e)*.11;   // lift over the lion, not through it
+      it.g.position.addScaledVector(out,h*burst);
+      it.g.position.z+=.03*(1-h)*burst;           // standing items lift out of their holes
       it.g.quaternion.copy(it.from.q).slerp(it.to.q,e);
     }
+    // zoom out and re-centre so the taller stack stays in view
+    turn.scale.setScalar(baseScale/(1+.52*burst));
+    flipper.position.y=(flipper.rotation.x?1:-1)*.068*burst;
+    grid.position.y=gridY-.068*burst;
   }
 
   // Full screen
