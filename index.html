@@ -1015,10 +1015,9 @@ body::after{
       <div class="items" role="group" aria-label="Nightstand moving parts">
         <button type="button" class="vbtn" data-night="box" aria-pressed="false">Open box</button>
         <button type="button" class="vbtn" data-night="base" aria-pressed="false">Open base</button>
-        <button type="button" class="vbtn" data-night="up" aria-pressed="false">Table ▲</button>
-        <button type="button" class="vbtn" data-night="down" aria-pressed="false">Table ▼</button>
-        <button type="button" class="vbtn" data-night="left" aria-pressed="false">◀ Hook</button>
-        <button type="button" class="vbtn" data-night="right" aria-pressed="false">Hook ▶</button>
+        <button type="button" class="vbtn" data-night="up" aria-pressed="false">Raise table</button>
+        <button type="button" class="vbtn" data-night="spin" aria-pressed="false">Spin table</button>
+        <button type="button" class="vbtn" data-night="hook" aria-pressed="false">Turn hook</button>
       </div>
       <div class="v-controls">
         <button type="button" class="vbtn" data-act="explode" aria-pressed="false">Take apart</button>
@@ -1638,7 +1637,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     }
     m.rotation.x=-Math.PI/2; m.updateMatrixWorld(true);
     m.position.sub(new THREE.Box3().setFromObject(m).getCenter(V()));
-    night={parts,lid,pivot,box:0,base:0,table:0,hook:0};
+    night={parts,lid,pivot,box:0,base:0,table:0,hook:0,spin:0,spinTo:0};
   }
   function rainbow(o){   // speaker lights, coloured around the cylinder as in the CAD model
     const cad={value:o.matrixWorld.clone()};
@@ -1651,10 +1650,8 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   }
   const nightBtns=box.querySelectorAll('[data-night]');
   nightBtns.forEach(b=>b.addEventListener('click',()=>{
-    const on=b.getAttribute('aria-pressed')!=='true', k=b.dataset.night;
-    const pair={up:'down',down:'up',left:'right',right:'left'}[k];
-    if(pair) box.querySelector('[data-night='+pair+']').setAttribute('aria-pressed',false);
-    b.setAttribute('aria-pressed',on);
+    if(b.dataset.night==='spin'){ if(night) night.spinTo+=Math.PI*2; return; }   // one full turn per press
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   }));
   if(box.id==='night'){
     const apart=box.querySelector('[data-act=explode]');
@@ -1666,13 +1663,24 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     burst+=(pressed('explode')-burst)*.06;
     n.box+=(1-nightOn('box')-n.box)*.06;          // the CAD model has the lid open: 0 = open, 1 = closed
     n.base+=(nightOn('base')-n.base)*.06;
-    n.table+=((nightOn('up')*.2-nightOn('down')*.17)-n.table)*.06;
-    n.hook+=((nightOn('right')-nightOn('left'))*.1-n.hook)*.06;
+    n.table+=(nightOn('up')*.084-n.table)*.06;    // the gap between the two speaker halves
+    n.hook+=(nightOn('hook')*Math.PI/2-n.hook)*.06;
+    n.spin=Math.min(n.spinTo,n.spin+.035);
+    const Z=new THREE.Vector3(0,0,1), peg=new THREE.Vector3(.2865,.0305,0), turned=new THREE.Quaternion();
     for(const p of n.parts){
       p.o.position.copy(p.home);
+      if(!p.quat) p.quat=p.o.quaternion.clone();
+      p.o.quaternion.copy(p.quat);
+      if(p.hook){   // swivels on its peg, stays mounted
+        p.o.position.sub(peg).applyAxisAngle(Z,n.hook).add(peg);
+        p.o.quaternion.premultiply(turned.setFromAxisAngle(Z,n.hook));
+        p.o.position.x+=.15*burst;
+      }
+      if(p.table){
+        p.o.position.applyAxisAngle(Z,n.spin);
+        p.o.quaternion.premultiply(turned.setFromAxisAngle(Z,n.spin));
+      }
       p.o.position.z+=p.lift*burst+p.table*n.table+p.door*n.base*.14;
-      p.o.position.y+=p.hook*n.hook;
-      p.o.position.x+=p.hook*.15*burst;
     }
     n.lid.position.copy(n.pivot).add(new THREE.Vector3(.0144,.0041,.009).multiplyScalar(n.box));
     n.lid.position.z+=1.4*burst;
