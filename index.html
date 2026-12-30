@@ -413,7 +413,7 @@ nav{
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
 @media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}#lion .v-hint{display:none;}}
 .items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
-#night .v-hint{display:none;}
+#night .v-hint,#additive .v-hint{display:none;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
@@ -1077,9 +1077,11 @@ body::after{
     </div>
   </article>
   <article class="pcard solo">
-    <div class="viewer model" id="additive" data-model="additive.glb" aria-label="Additive II redesigned part 3D model">
+    <div class="viewer model" id="additive" data-model="additive.glb" data-zoom="0.82" aria-label="Additive II redesigned part 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-part="a2" aria-pressed="false">Additive II</button>
+        <button type="button" class="vbtn" data-part="a3" aria-pressed="true">Additive III</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1090,6 +1092,7 @@ body::after{
       <h3>Additive Manufacturing Challenges</h3>
       <div class="tags"><span class="tag">SolidWorks</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
       <p><strong>Additive II:</strong> redesigned a given part to print as one piece with no supports, under 18 g of filament and within 1 h 5 min, without changing its essential surfaces. I reshaped the side holes into teardrops so they support themselves.</p>
+      <p><strong>Additive III:</strong> turned a solid machined fixture into a light truss. Only the three holes did any work, so I kept them in place inside the same 2.5″ square and cut the solid volume by about 72%. The goal: under 12 g and 30 minutes in PLA, while holding a 2.5 lb weight on a rod.</p>
     </div>
   </article>
   </div>
@@ -1416,6 +1419,14 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.id==='lion') setupLion(m,c);
     if(box.id==='rail') setupRail(m);
     if(box.id==='night') setupNight(m);
+    if(box.id==='additive'){   // one part shown at a time
+      const show=k=>{
+        m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) o.visible=part===k; });
+        box.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===k));
+      };
+      box.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.part)));
+      show('a3');
+    }
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
