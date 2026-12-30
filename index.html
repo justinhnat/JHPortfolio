@@ -406,6 +406,11 @@ nav{
 .duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;align-items:stretch;max-width:1200px;width:100%;margin:0 auto;}
 .duo .viewer.model:not(.full){height:300px;}
 .duo .pcard{align-content:start;}
+.shots{display:flex;gap:.6rem;margin-top:1rem;}
+.shots figure{flex:1;margin:0;}
+.shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
+.shots figcaption{font-size:.7rem;opacity:.7;margin-top:.3rem;}
+.viewer.model .v-controls{flex-wrap:wrap;}
 .duo .cinfo{padding:1.5rem;justify-content:flex-start;align-self:start;}
 .duo .cinfo h3{font-size:1.15rem;}
 .duo .cinfo p{font-size:.82rem;}
@@ -896,6 +901,30 @@ body::after{
     </div>
   </article>
   <article class="pcard row flip">
+    <div class="viewer model" id="hanger" data-model="hanger.glb" data-tilt="0.12" aria-label="Collapsible clothes hanger 3D model">
+      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="fold" aria-pressed="false">Fold</button>
+        <button type="button" class="vbtn" data-act="apart" aria-pressed="false">Take apart</button>
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+    </div>
+    <div class="cinfo">
+      <p class="c-num">PROJECT_02</p>
+      <h3>Collapsible Clothes Hanger</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 367</span><span class="tag">Team of 4</span><span class="tag mag">3D Printing</span></div>
+      <p>A three-piece hanger with two flaps that snap on with C-clips and fold in, so it slips through a shirt collar without stretching it, or lays flat for storage.</p>
+      <p><strong>How it changed:</strong> Our first clips broke, so we switched to PETG. The hanger also didn't rest correctly, which led to the triangle flaps.</p>
+      <p><strong>Build:</strong> Printed in PLA and PETG at the Learning Factory, with clearances for snap-fit, tool-free assembly. We used empathy maps and user testing.</p>
+      <div class="shots">
+        <figure><a href="hanger-sketch.jpg" target="_blank" rel="noopener"><img src="hanger-sketch.jpg" alt="Hand sketch of the hanger with clip dimensions" loading="lazy"></a><figcaption>Sketch</figcaption></figure>
+        <figure><a href="hanger-prototype.jpg" target="_blank" rel="noopener"><img src="hanger-prototype.jpg" alt="First printed prototype with one flap attached" loading="lazy"></a><figcaption>First prototype</figcaption></figure>
+      </div>
+    </div>
+  </article>
+  <article class="pcard row">
     <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -905,14 +934,14 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_02</p>
+      <p class="c-num">PROJECT_03</p>
       <h3>Casino Table</h3>
       <div class="tags"><span class="tag">EDSGN 100</span><span class="tag">CAD Assembly</span><span class="tag mag">Slot Machines</span></div>
       <p>A casino table designed for EDSGN 100, about 16 ft by 8 ft, with three slot machines, a roulette wheel and card tables.</p>
       <p><strong>My role:</strong> I designed the slot machines and brought every part together into one assembly.</p>
     </div>
   </article>
-  <article class="pcard row">
+  <article class="pcard row flip">
     <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -922,13 +951,13 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_03</p>
+      <p class="c-num">PROJECT_04</p>
       <h3>Eco-Friendly Pavilion</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Sustainability</span></div>
       <p>An EDSGN 100 team design for an outdoor campus space where students can study and eat healthy. Features rooftop solar panels, a sink, an electric oven, plants, cabinets and a ladder.</p>
     </div>
   </article>
-  <article class="pcard row flip">
+  <article class="pcard row">
     <div class="viewer model" id="lion" data-model="nittany-lion.glb" data-zoom="0.82" aria-label="Nittany Lion minifigure 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -938,7 +967,7 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_04</p>
+      <p class="c-num">PROJECT_05</p>
       <h3>Nittany Lion Minifigure</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Summer 2025</span><span class="tag mag">3D Printing</span></div>
       <p>A modular, 3D-printable Nittany Lion with interchangeable parts, joined by standardized male and female connectors.</p>
@@ -956,7 +985,7 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_05</p>
+      <p class="c-num">PROJECT_06</p>
       <h3>Adjustable Multifunctional Nightstand</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Summer 2025</span><span class="tag mag">Product Design</span></div>
       <p>A Clash Royale themed nightstand with a screw-adjusted tray table, LED lighting, a Bluetooth speaker, hidden storage and a mirror.</p>
@@ -974,7 +1003,7 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_06</p>
+      <p class="c-num">PROJECT_07</p>
       <h3>Automatic Collapsible Rail</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Accessibility</span></div>
       <p>A bathroom grab rail that moves up and down on two posts, designed to make public restrooms easier to use for elderly people and people with arthritis.</p>
@@ -991,7 +1020,7 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_07</p>
+      <p class="c-num">PROJECT_08</p>
       <h3>Door Stopper</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag mag">Fun Project</span></div>
       <p>I've used it all through my first and second year. It snaps onto my door easily and fits perfectly, and I put rubber on the bottom. Fun project.</p>
@@ -1274,7 +1303,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   const sun=new THREE.DirectionalLight(0xffffff,.9); sun.position.set(4,8,6); scene.add(sun);
   const turn=new THREE.Group(); scene.add(turn);
   const flipper=new THREE.Group(); turn.add(flipper);   // flips the model, not the ground
-  let zoom=1;
+  let zoom=1, hinges=[], fold=0, apart=0;
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1304,6 +1333,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     flipper.add(m);
+    m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
     const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
     grid.material.transparent=true; grid.material.opacity=.07;
@@ -1339,6 +1369,14 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     flipper.rotation.x=on?Math.PI:0; flipBtn.setAttribute('aria-pressed',on);
   });
 
+  // Moving parts (hanger): fold the flaps in, or pull them off their rods
+  box.querySelectorAll('[data-act=fold],[data-act=apart]').forEach(b=>b.addEventListener('click',()=>{
+    const on=b.getAttribute('aria-pressed')!=='true';
+    box.querySelectorAll('[data-act=fold],[data-act=apart]').forEach(x=>x.setAttribute('aria-pressed',false));
+    b.setAttribute('aria-pressed',on);
+  }));
+  const pressed=a=>box.querySelector('[data-act='+a+'][aria-pressed=true]')?1:0;
+
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
   const home=document.createComment('viewer');
@@ -1372,6 +1410,13 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     requestAnimationFrame(tick);
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
+    if(hinges.length){
+      fold+=(pressed('fold')-fold)*.08; apart+=(pressed('apart')-apart)*.08;
+      for(const h of hinges){
+        h.o.quaternion.setFromAxisAngle(h.axis,fold*2.93);   // about 168 degrees, rests on the frame
+        h.o.position.copy(h.home).addScaledVector(h.out,apart*45);
+      }
+    }
     renderer.render(scene,cam);
   })();
 });
