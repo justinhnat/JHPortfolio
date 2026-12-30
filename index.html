@@ -871,7 +871,6 @@ body::after{
     <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-act="wire" aria-pressed="false">Wireframe</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
@@ -888,7 +887,6 @@ body::after{
     <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-act="wire" aria-pressed="false">Wireframe</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
@@ -1187,9 +1185,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   scene.add(new THREE.HemisphereLight(0xffffff,0x667788,1.1));
   const sun=new THREE.DirectionalLight(0xffffff,.9); sun.position.set(4,8,6); scene.add(sun);
   const turn=new THREE.Group(); scene.add(turn);
-  const cyan=new THREE.PointLight(0x00d4ff,.7,20), mag=new THREE.PointLight(0xff0080,.7,20);
-  cyan.position.set(-4,1,2); mag.position.set(4,-1,-2); scene.add(cyan,mag);
-  let zoom=1, wire=false;
+  let zoom=1;
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1219,9 +1215,6 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     turn.add(m);
-    m.traverse(o=>{ if(o.isMesh) o.material.wireframe=wire; });
-    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x00d4ff,0x1b4f78);
-    grid.material.transparent=true; grid.material.opacity=.3; grid.position.y=-d.y/2*1.02; turn.add(grid);
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
     if('fit' in box.dataset){ pts=verts; fit(); }
   });
@@ -1246,12 +1239,8 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     cam.position.multiplyScalar(zoom);
   }
 
-  // Wireframe and full screen
-  const wireBtn=box.querySelector('[data-act=wire]'), fullBtn=box.querySelector('[data-act=full]');
-  wireBtn.addEventListener('click',()=>{
-    wire=!wire; wireBtn.setAttribute('aria-pressed',wire);
-    turn.traverse(o=>{ if(o.isMesh) o.material.wireframe=wire; });
-  });
+  // Full screen
+  const fullBtn=box.querySelector('[data-act=full]');
   const home=document.createComment('viewer');
   function setFull(on){
     if(on===box.classList.contains('full')) return;
