@@ -1610,14 +1610,12 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     m.rotation.x=-Math.PI/2; m.position.copy(c).negate(); m.updateMatrixWorld(true);
     const apart=box.querySelector('[data-act=explode]');
     apart.addEventListener('click',()=>apart.setAttribute('aria-pressed',apart.getAttribute('aria-pressed')!=='true'));
-    // football: its own file. Rests on the field peg-down; the trophy takes that corner while it is held
-    spots.football=V(-.062,.014,-.0019);
+    // football: its own file. Hidden until picked, then it replaces whatever is in the hand
     new THREE.GLTFLoader().load('football.glb',g=>{
-      const ball=new THREE.Group(), rest={p:V(-.068,.024,-.0015),q:new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI)};
-      const held=new THREE.Quaternion().setFromUnitVectors(V(0,0,-1),V(-.431,-.895,.118).normalize())
+      const ball=new THREE.Group(), held=new THREE.Quaternion().setFromUnitVectors(V(0,0,-1),V(-.431,-.895,.118).normalize())
         .multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),Math.PI/2));
-      ball.add(g.scene); ball.position.copy(rest.p); ball.quaternion.copy(rest.q); m.add(ball);
-      items.football={g:ball,home:rest.p,rest:rest.q,held,from:{p:rest.p.clone(),q:rest.q.clone(),h:0},to:{p:rest.p.clone(),q:rest.q.clone(),h:0},t:1};
+      ball.add(g.scene); ball.position.copy(hand); ball.quaternion.copy(held); ball.visible=false; m.add(ball);
+      items.football={g:ball,home:hand,rest:held,held,from:{p:hand.clone(),q:held.clone(),h:1},to:{p:hand.clone(),q:held.clone(),h:1},t:1};
     });
     const hold=name=>{
       if(!items[name]) return;
@@ -1625,12 +1623,14 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
         let p=it.home, q=it.rest?it.rest.clone():new THREE.Quaternion();
         const h=k===name?1:0;
         if(k===name&&k!=='trophy'){ p=hand; q=(it.held||tilt).clone(); }
-        if(k==='trophy'&&name!=='trophy'){ p=spots[name]; q=tilt.clone().invert(); }
+        if(k==='trophy'&&name!=='trophy'&&name!=='football'){ p=spots[name]; q=tilt.clone().invert(); }
         if(p.equals(it.to.p)) continue;
         const e=it.t*it.t*(3-2*it.t), now=new THREE.Vector3().lerpVectors(it.from.p,it.to.p,e);
         now.z+=Math.sin(Math.PI*e)*.11;
         it.from={p:now,q:it.g.quaternion.clone(),h:it.from.h+(it.to.h-it.from.h)*e}; it.to={p:p.clone(),q,h}; it.t=0;
       }
+      if(items.football) items.football.g.visible=name==='football';
+      items.trophy.g.visible=name!=='football';   // no spare hole for the trophy, so it hides too
       box.querySelectorAll('[data-item]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.item===name));
     };
     box.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>hold(b.dataset.item)));
