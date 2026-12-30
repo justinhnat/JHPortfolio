@@ -414,7 +414,7 @@ nav{
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
 @media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}#lion .v-hint{display:none;}}
 .items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
-#night .v-hint,#additive .v-hint{display:none;}
+#night .v-hint,.viewer[data-part-num] .v-hint{display:none;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
@@ -1078,11 +1078,9 @@ body::after{
     </div>
   </article>
   <article class="pcard solo">
-    <div class="viewer model" id="additive" data-model="additive.glb" data-zoom="0.82" aria-label="Additive II redesigned part 3D model">
+    <div class="viewer model" id="additive2" data-model="additive.glb" data-part-num="2" data-zoom="0.82" aria-label="Additive II challenge part 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-part="a2" aria-pressed="false" aria-label="Additive II part">Add. II</button>
-        <button type="button" class="vbtn" data-part="a3" aria-pressed="true" aria-label="Additive III part">Add. III</button>
         <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
@@ -1091,10 +1089,26 @@ body::after{
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_09</p>
-      <h3>Additive Manufacturing Challenges</h3>
+      <h3>Additive II Challenge</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
-      <p><strong>Additive II:</strong> redesigned a given part to print as one piece with no supports, under 18 g of filament and within 1 h 5 min, without changing its essential surfaces. I reshaped the side holes into teardrops so they support themselves.</p>
-      <p><strong>Additive III:</strong> turned a solid machined fixture into a light truss. Only the three holes did any work, so I kept them in place inside the same 2.5″ square and cut the solid volume by about 72%. The goal: under 12 g and 30 minutes in PLA, while holding a 2.5 lb weight on a rod.</p>
+      <p>Redesigned a given part to print as one piece with no supports, under 18 g of filament and within 1 h 5 min, without changing its essential surfaces. I reshaped the side holes into teardrops so they support themselves.</p>
+    </div>
+  </article>
+  <article class="pcard solo">
+    <div class="viewer model" id="additive3" data-model="additive.glb" data-part-num="3" data-zoom="0.82" aria-label="Additive III challenge part 3D model">
+      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+    </div>
+    <div class="cinfo">
+      <p class="c-num">PROJECT_10</p>
+      <h3>Additive III Challenge</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
+      <p>Turned a solid machined fixture into a light truss. Only the three holes did any work, so I kept them in place inside the same 2.5″ square and cut the solid volume by about 72%. The goal: under 12 g and 30 minutes in PLA, while holding a 2.5 lb weight on a rod.</p>
     </div>
   </article>
   </div>
@@ -1421,18 +1435,15 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.id==='lion') setupLion(m,c);
     if(box.id==='rail') setupRail(m);
     if(box.id==='night') setupNight(m);
-    if(box.id==='additive'){   // one part at a time: a = my redesign, b = the part I started from
-      const pieces={};
+    if(box.dataset.partNum){   // b = the part I started from, a = my redesign
+      const num=box.dataset.partNum, pieces={};
       m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) (pieces[part]=pieces[part]||[]).push(o); });
       const beforeBtn=box.querySelector('[data-before]');
-      let num='3', before=false;
+      let before=false;
       const show=()=>{
-        if(!pieces['b'+num]) before=false;
         for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===(before?'b':'a')+num);
-        box.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part==='a'+num));
         beforeBtn.hidden=!pieces['b'+num]; beforeBtn.setAttribute('aria-pressed',before);
       };
-      box.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{ num=b.dataset.part.slice(1); before=false; show(); }));
       beforeBtn.addEventListener('click',()=>{ before=!before; show(); });
       show();
     }
