@@ -871,6 +871,7 @@ body::after{
     <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
@@ -887,6 +888,7 @@ body::after{
     <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
@@ -902,6 +904,7 @@ body::after{
     <div class="viewer model" id="table" data-model="study-table.glb" aria-label="Adjustable Collaborative Study Table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
@@ -910,9 +913,10 @@ body::after{
       <p class="c-num">PROJECT_03</p>
       <h3>Adjustable Collaborative Study Table</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 367</span><span class="tag">Team of 4</span><span class="tag mag">Human-Centered Design</span></div>
-      <p>A 72 × 72 in table for four students, with collapsible X-shaped privacy dividers, warm/cool lighting, side outlets and slide-out desk extenders.</p>
+      <p>A table for four students, with collapsible X-shaped privacy dividers, warm/cool lighting, side outlets and slide-out desk extenders.</p>
       <p><strong>How it changed:</strong> Student feedback led us to drop the central charging cables and pull-out whiteboards in favor of side outlets and desk extenders.</p>
       <p><strong>My role:</strong> I interviewed students, developed concepts from their feedback, built CAD models in Fusion 360, weighed ergonomic and usability trade-offs, and contributed to the final documentation and presentation.</p>
+      <p><strong>AI use:</strong> Our team used AI in designing the table.</p>
     </div>
   </article>
   <article class="pcard solo">
@@ -1202,8 +1206,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   scene.add(new THREE.HemisphereLight(0xffffff,0x667788,1.1));
   const sun=new THREE.DirectionalLight(0xffffff,.9); sun.position.set(4,8,6); scene.add(sun);
   const turn=new THREE.Group(); scene.add(turn);
-  const floor=new THREE.Scene();   // drawn first, so it never cuts through the model
-  renderer.autoClear=false;
+  const flipper=new THREE.Group(); turn.add(flipper);   // flips the model, not the ground
   let zoom=1;
 
   // data-fit: model sways instead of spinning, sized to fill the box
@@ -1233,12 +1236,11 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     const verts=[];
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
-    turn.add(m);
-    // very dim floor grid: stays put while the model rotates, scales with zoom
-    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*3,24,0x8aa0b8,0x8aa0b8);
-    grid.material.transparent=true; grid.material.opacity=.09;
-    const tilt=+box.dataset.tilt||0;
-    grid.position.y=-(d.y*Math.cos(tilt)+d.z*Math.sin(tilt))/2*1.02; floor.add(grid);
+    flipper.add(m);
+    // very dim floor grid: locked to the model, scales with zoom
+    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
+    grid.material.transparent=true; grid.material.opacity=.07;
+    grid.position.y=-d.y/2*1.02; turn.add(grid);
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
     if('fit' in box.dataset){ pts=verts; fit(); }
   });
@@ -1252,7 +1254,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   el.addEventListener('pointermove',e=>{
     if(!drag) return;
     ry+=(e.clientX-drag.clientX)*.01;
-    rx+=(e.clientY-drag.clientY)*.01;   // no limit: flips all the way over
+    rx=Math.max(-.4,Math.min(1,rx+(e.clientY-drag.clientY)*.01));
     drag=e;
   });
   function resize(){
@@ -1262,6 +1264,13 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     fit();
     cam.position.multiplyScalar(zoom);
   }
+
+  // Flip upside down
+  const flipBtn=box.querySelector('[data-act=flip]');
+  flipBtn.addEventListener('click',()=>{
+    const on=flipBtn.getAttribute('aria-pressed')!=='true';
+    flipper.rotation.x=on?Math.PI:0; flipBtn.setAttribute('aria-pressed',on);
+  });
 
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
@@ -1296,9 +1305,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     requestAnimationFrame(tick);
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
-    floor.scale.copy(turn.scale);
-    renderer.clear(); renderer.render(floor,cam);
-    renderer.clearDepth(); renderer.render(scene,cam);
+    renderer.render(scene,cam);
   })();
 });
 </script>
