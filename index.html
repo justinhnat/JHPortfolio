@@ -406,8 +406,8 @@ nav{
 .duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;align-items:stretch;max-width:1200px;width:100%;margin:0 auto;}
 .duo .viewer.model:not(.full){height:300px;}
 .duo .pcard{align-content:start;}
-.shots{display:flex;gap:.6rem;margin-top:1rem;}
-.shots figure{flex:1;margin:0;}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem;}
+.shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots figcaption{font-size:.7rem;opacity:.7;margin-top:.3rem;}
 .viewer.model .v-controls{flex-wrap:wrap;}
@@ -921,6 +921,8 @@ body::after{
       <div class="shots">
         <figure><a href="hanger-sketch.jpg" target="_blank" rel="noopener"><img src="hanger-sketch.jpg" alt="Hand sketch of the hanger with clip dimensions" loading="lazy"></a><figcaption>Sketch</figcaption></figure>
         <figure><a href="hanger-prototype.jpg" target="_blank" rel="noopener"><img src="hanger-prototype.jpg" alt="First printed prototype with one flap attached" loading="lazy"></a><figcaption>First prototype</figcaption></figure>
+        <figure><a href="hanger-broken-clips.jpg" target="_blank" rel="noopener"><img src="hanger-broken-clips.jpg" alt="Close-up of the C-clips that broke on a flap" loading="lazy"></a><figcaption>Clips that broke</figcaption></figure>
+        <figure><a href="hanger-final.jpg" target="_blank" rel="noopener"><img src="hanger-final.jpg" alt="Final printed hanger with black flaps folded in" loading="lazy"></a><figcaption>Final print</figcaption></figure>
       </div>
     </div>
   </article>
@@ -1413,7 +1415,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(hinges.length){
       fold+=(pressed('fold')-fold)*.08; apart+=(pressed('apart')-apart)*.08;
       for(const h of hinges){
-        h.o.quaternion.setFromAxisAngle(h.axis,fold*2.93);   // about 168 degrees, rests on the frame
+        h.o.quaternion.setFromAxisAngle(h.axis,fold*Math.PI);   // folds flat inside the frame, like the print
         h.o.position.copy(h.home).addScaledVector(h.out,apart*45);
       }
     }
