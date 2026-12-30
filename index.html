@@ -407,6 +407,7 @@ nav{
 .duo .viewer.model:not(.full){height:300px;}
 .duo .pcard{align-content:start;}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem;}
+.vbtn[hidden]{display:none;}
 .shapes{flex-basis:100%;display:flex;gap:.4rem;}
 .shapes .vbtn{min-width:2.6rem;}
 .viewer.model .v-controls{right:14px;}
@@ -1080,8 +1081,9 @@ body::after{
     <div class="viewer model" id="additive" data-model="additive.glb" data-zoom="0.82" aria-label="Additive II redesigned part 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-part="a2" aria-pressed="false">Additive II</button>
-        <button type="button" class="vbtn" data-part="a3" aria-pressed="true">Additive III</button>
+        <button type="button" class="vbtn" data-part="a2" aria-pressed="false" aria-label="Additive II part">Add. II</button>
+        <button type="button" class="vbtn" data-part="a3" aria-pressed="true" aria-label="Additive III part">Add. III</button>
+        <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1090,7 +1092,7 @@ body::after{
     <div class="cinfo">
       <p class="c-num">PROJECT_09</p>
       <h3>Additive Manufacturing Challenges</h3>
-      <div class="tags"><span class="tag">SolidWorks</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
       <p><strong>Additive II:</strong> redesigned a given part to print as one piece with no supports, under 18 g of filament and within 1 h 5 min, without changing its essential surfaces. I reshaped the side holes into teardrops so they support themselves.</p>
       <p><strong>Additive III:</strong> turned a solid machined fixture into a light truss. Only the three holes did any work, so I kept them in place inside the same 2.5″ square and cut the solid volume by about 72%. The goal: under 12 g and 30 minutes in PLA, while holding a 2.5 lb weight on a rod.</p>
     </div>
@@ -1419,13 +1421,20 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.id==='lion') setupLion(m,c);
     if(box.id==='rail') setupRail(m);
     if(box.id==='night') setupNight(m);
-    if(box.id==='additive'){   // one part shown at a time
-      const show=k=>{
-        m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) o.visible=part===k; });
-        box.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===k));
+    if(box.id==='additive'){   // one part at a time: a = my redesign, b = the part I started from
+      const pieces={};
+      m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) (pieces[part]=pieces[part]||[]).push(o); });
+      const beforeBtn=box.querySelector('[data-before]');
+      let num='3', before=false;
+      const show=()=>{
+        if(!pieces['b'+num]) before=false;
+        for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===(before?'b':'a')+num);
+        box.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part==='a'+num));
+        beforeBtn.hidden=!pieces['b'+num]; beforeBtn.setAttribute('aria-pressed',before);
       };
-      box.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.part)));
-      show('a3');
+      box.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{ num=b.dataset.part.slice(1); before=false; show(); }));
+      beforeBtn.addEventListener('click',()=>{ before=!before; show(); });
+      show();
     }
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
