@@ -1091,7 +1091,8 @@ body::after{
       <p class="c-num">PROJECT_09</p>
       <h3>Additive II Challenge</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
-      <p>Redesigned a given part to print as one piece with no supports, under 18 g of filament and within 1 h 5 min, without changing its essential surfaces. I reshaped the side holes into teardrops so they support themselves. The new part has about 68% less solid volume.</p>
+      <p><strong>Challenge:</strong> the given part had holes running in several directions, so it needed supports and printed poorly (23.81 g, 1 h 15 min). The goal was no supports, under 18 g and no more than 1 h 5 min, with the essential surfaces unchanged and every hole still fitting its rod.</p>
+      <p><strong>What I changed:</strong> I reshaped the side holes into teardrops so they support themselves and slimmed the body from 2″ wide to 0.5″, keeping it one connected piece with about 68% less solid volume.</p>
     </div>
   </article>
   <article class="pcard solo">
@@ -1108,7 +1109,8 @@ body::after{
       <p class="c-num">PROJECT_10</p>
       <h3>Additive III Challenge</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
-      <p>Turned a solid machined fixture into a light truss. Only the three holes did any work, so I kept them in place inside the same 2.5″ square and cut the solid volume by about 72%. The goal: under 12 g and 30 minutes in PLA, while holding a 2.5 lb weight on a rod.</p>
+      <p><strong>Challenge:</strong> a fixture designed for machining was far heavier and stiffer than it needed to be. Only the holes mattered: two in line that let a rod rotate, and a 0.5″ deep one holding a rod with about 2.5 lb hung 10″ out.</p>
+      <p><strong>What I changed:</strong> I turned the solid block into a light truss inside the same 2.5″ square, cutting solid volume by about 72%. Version 2, printed in PETG, met the requirements: under 45 minutes, part under 12 g and under 17 g of material with supports.</p>
     </div>
   </article>
   </div>
@@ -1442,7 +1444,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       let before=false;
       const show=()=>{
         for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===(before?'b':'a')+num);
-        beforeBtn.hidden=!pieces['b'+num]; beforeBtn.setAttribute('aria-pressed',before);
+        beforeBtn.hidden=!pieces['b'+num]; beforeBtn.setAttribute('aria-pressed',before); beforeBtn.textContent=before?'After':'Before';
       };
       beforeBtn.addEventListener('click',()=>{ before=!before; show(); });
       show();
