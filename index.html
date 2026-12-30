@@ -1235,8 +1235,8 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     turn.add(m);
     // very dim floor grid: stays put while the model rotates, scales with zoom
-    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
-    grid.material.transparent=true; grid.material.opacity=.07;
+    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*3,24,0x8aa0b8,0x8aa0b8);
+    grid.material.transparent=true; grid.material.opacity=.09;
     const tilt=+box.dataset.tilt||0;
     grid.position.y=-(d.y*Math.cos(tilt)+d.z*Math.sin(tilt))/2*1.02; floor.add(grid);
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
@@ -1252,7 +1252,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   el.addEventListener('pointermove',e=>{
     if(!drag) return;
     ry+=(e.clientX-drag.clientX)*.01;
-    rx=Math.max(-.4,Math.min(1,rx+(e.clientY-drag.clientY)*.01));
+    rx+=(e.clientY-drag.clientY)*.01;   // no limit: flips all the way over
     drag=e;
   });
   function resize(){
@@ -1294,7 +1294,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   new ResizeObserver(resize).observe(box); resize();
   (function tick(){
     requestAnimationFrame(tick);
-    if(!drag){ if('fit' in box.dataset) ry=.4*Math.sin(t+=.008); else ry+=.003; }
+    if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
     floor.scale.copy(turn.scale);
     renderer.clear(); renderer.render(floor,cam);
