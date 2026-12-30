@@ -1028,6 +1028,10 @@ body::after{
   <article class="pcard solo">
     <div class="viewer model" id="rail" data-model="rail.glb" aria-label="Automatic Collapsible Rail 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="items" role="group" aria-label="Rail height">
+        <button type="button" class="vbtn" data-rail="up" aria-pressed="false">▲ Up</button>
+        <button type="button" class="vbtn" data-rail="down" aria-pressed="false">▼ Down</button>
+      </div>
       <div class="v-controls">
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
@@ -1384,6 +1388,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     if(box.id==='table') setupTable(m,c);
     if(box.id==='lion') setupLion(m,c);
+    if(box.id==='rail') setupRail(m);
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
@@ -1530,11 +1535,11 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       if(Math.abs(p.x-.0014)<.004) k=p.y>.1?'saber':p.y>.066?'shield':p.y>.03?'phones':'dagger';
       else if(bb.max.x<-.065&&bb.min.z>.045&&bb.max.z<.07) k='trophy';
       if(k){ items[k].g.attach(o); continue; }
-      // how far each part lifts when taken apart: head, scarf, body, goalpost (base stays)
+      // how far each part lifts when taken apart: head, scarf, body (base and goalpost stay)
       let lift=0;
       if(bb.max.z>.105&&p.y<.06&&bb.max.x<-.02) lift=.135;
       else if(bb.min.z>.07&&bb.max.z<.105&&p.y<.06) lift=.092;
-      else if(bb.min.z>.009&&bb.max.z>.02&&bb.max.x<0) lift=p.y<.075?.052:.03;
+      else if(bb.min.z>.009&&bb.max.z>.02&&bb.max.x<0&&p.y<.075) lift=.052;
       if(lift){ m.attach(o); layers.push({o,lift,z:o.position.z}); }
     }
     m.rotation.x=-Math.PI/2; m.position.copy(c).negate(); m.updateMatrixWorld(true);
@@ -1574,6 +1579,25 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     grid.position.y=gridY-.068*burst;
   }
 
+  // Rail: slide it up or down its two posts (press the same button again for mid height)
+  let rail=[], railAt=0, railTo=0;
+  function setupRail(m){
+    const meshes=[]; m.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+    m.rotation.x=0; m.position.set(0,0,0); m.updateMatrixWorld(true);   // measure in CAD coords (metres, Z up)
+    for(const o of meshes){
+      const bb=new THREE.Box3().setFromObject(o), p=bb.getCenter(new THREE.Vector3());
+      if(p.z>.4&&bb.max.z-bb.min.z<.2){ m.attach(o); rail.push({o,z:o.position.z}); }
+    }
+    m.rotation.x=-Math.PI/2; m.updateMatrixWorld(true);
+    m.position.sub(new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()));
+  }
+  const railBtns=box.querySelectorAll('[data-rail]');
+  railBtns.forEach(b=>b.addEventListener('click',()=>{
+    const on=b.getAttribute('aria-pressed')!=='true';
+    railBtns.forEach(x=>x.setAttribute('aria-pressed',false)); b.setAttribute('aria-pressed',on);
+    railTo=on?(b.dataset.rail==='up'?.4:-.43):0;   // metres from the modelled height
+  }));
+
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
   const home=document.createComment('viewer');
@@ -1608,6 +1632,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
     if(items) moveItems();
+    if(rail.length){ railAt+=(railTo-railAt)*.06; for(const r of rail) r.o.position.z=r.z+railAt; }
     for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
     if(hinges.length){
       fold+=(pressed('fold')-fold)*.08; apart+=(pressed('apart')-apart)*.08;
