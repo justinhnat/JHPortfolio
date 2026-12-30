@@ -11,5 +11,6 @@ Mechanical Engineering student at Penn State (Class of 2029).
 - **Adjustable Multifunctional Nightstand**: EDSGN 100
 - **Nittany Lion Minifigure**: modular 3D-printable figure
 - **Automatic Collapsible Rail**: EDSGN 100 team design
+- **Door Stopper**: snap-on stopper with a rubber bottom
 
 Built with HTML, CSS, JavaScript and Three.js.

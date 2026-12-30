@@ -402,8 +402,8 @@ nav{
 .pcard.row.flip{grid-template-columns:38% 62%;}
 .pcard.row.flip .viewer{order:2;}
 @media(min-width:901px){.pcard.row>.viewer.model:not(.full){height:auto;min-height:520px;}}
-/* two smaller projects side by side */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:stretch;max-width:900px;width:100%;margin:0 auto;}
+/* smaller projects side by side */
+.duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;align-items:stretch;max-width:1200px;width:100%;margin:0 auto;}
 .duo .viewer.model:not(.full){height:300px;}
 .duo .pcard{align-content:start;}
 .duo .cinfo{padding:1.5rem;justify-content:flex-start;align-self:start;}
@@ -979,6 +979,22 @@ body::after{
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Accessibility</span></div>
       <p>A bathroom grab rail that moves up and down on two posts, designed to make public restrooms easier to use for elderly people and people with arthritis.</p>
       <p><strong>Approach:</strong> Our team focused on one user's pain points in public restrooms, then went from hand sketches to a final CAD model.</p>
+    </div>
+  </article>
+  <article class="pcard solo">
+    <div class="viewer model" id="door" data-model="door-stopper.glb" data-tilt="0.8" aria-label="Door stopper 3D model">
+      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+    </div>
+    <div class="cinfo">
+      <p class="c-num">PROJECT_07</p>
+      <h3>Door Stopper</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag mag">Fun Project</span></div>
+      <p>I've used it all through my first and second year. It snaps onto my door easily and fits perfectly, and I put rubber on the bottom. Fun project.</p>
     </div>
   </article>
   </div>
