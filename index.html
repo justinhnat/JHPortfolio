@@ -893,10 +893,13 @@ body::after{
     <div class="viewer model" id="table" data-model="study-table.glb" aria-label="Adjustable Collaborative Study Table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="dividers" aria-pressed="false">Dividers down</button>
+        <button type="button" class="vbtn" data-act="extenders" aria-pressed="false">Extenders in</button>
+        <button type="button" class="vbtn" data-act="chairs" aria-pressed="false">Hide chairs</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
-      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+      <span class="v-hint" aria-hidden="true">Click a divider or extender · Drag to rotate</span>
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_01</p>
@@ -1327,6 +1330,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   const turn=new THREE.Group(); scene.add(turn);
   const flipper=new THREE.Group(); turn.add(flipper);   // flips the model, not the ground
   let zoom=1, hinges=[], fold=0, apart=0;
+  let parts=[], chairs=[], model=null, press=null, hover=false, rest=0;
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1355,6 +1359,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     const verts=[];
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
+    if(box.id==='table') setupTable(m,c);
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
@@ -1368,8 +1373,17 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   let drag=null, rx=+box.dataset.tilt||0, ry='fit' in box.dataset?0:.6, t=0;
   const el=renderer.domElement;
   el.style.touchAction='pan-y';
-  el.addEventListener('pointerdown',e=>{ drag=e; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointerup',()=>drag=null);
+  el.addEventListener('pointerdown',e=>{ drag=e; press=e; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup',e=>{
+    drag=null;
+    if(!model||!press||Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>6) return;
+    const key=pick(e);
+    if(key){ const set=parts.filter(p=>p.key===key), on=!set[0].on; set.forEach(p=>p.on=on); sync(); rest=Date.now()+4000; }
+  });
+  if(box.id==='table'){   // hold still under the mouse so parts are easy to click
+    el.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hover=true; });
+    el.addEventListener('pointerleave',()=>hover=false);
+  }
   el.addEventListener('pointercancel',()=>drag=null);
   el.addEventListener('pointermove',e=>{
     if(!drag) return;
@@ -1399,6 +1413,70 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     b.setAttribute('aria-pressed',on);
   }));
   const pressed=a=>box.querySelector('[data-act='+a+'][aria-pressed=true]')?1:0;
+
+  // Study table: dividers drop into the top, extenders slide under it
+  function setupTable(m,c){
+    model=m;
+    const meshes=[]; m.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+    m.rotation.x=0; m.position.set(0,0,0); m.updateMatrixWorld(true);   // measure in CAD coords (metres, Z up)
+    for(const o of meshes){
+      const bb=new THREE.Box3().setFromObject(o), p=bb.getCenter(new THREE.Vector3()), size=bb.getSize(new THREE.Vector3());
+      m.attach(o);
+      const reach=Math.max(Math.abs(p.x),Math.abs(p.y));
+      const slide=bb.min.z>.62&&bb.max.z<.68&&reach>.9&&reach<1&&Math.max(size.x,size.y)>.3;   // shelf + two rails
+      const panel=bb.min.z>.74&&reach<.87&&Math.abs(p.x)>.2&&Math.abs(Math.abs(p.x)-Math.abs(p.y))<.05;
+      const cap=bb.min.z>1.28&&reach<.06;
+      let key=null, move=null;
+      if(slide){
+        const x=Math.abs(p.x)>Math.abs(p.y), dir=Math.sign(x?p.x:p.y);
+        key='e'+(x?'x':'y')+dir; move=new THREE.Vector3(x?-dir*.29:0,x?0:-dir*.29,0);
+      }else if(panel){ key='d'+Math.sign(p.x)+Math.sign(p.y); move=new THREE.Vector3(0,0,-.549); }
+      else if(cap){ key='cap'; move=new THREE.Vector3(0,0,-.549); }
+      else if(reach>1) chairs.push(o);
+      if(key) parts.push({o,key,move,home:o.position.clone(),t:0,on:false});
+    }
+    m.rotation.x=-Math.PI/2; m.position.copy(c).negate(); m.updateMatrixWorld(true);
+  }
+  const group=k=>parts.filter(p=>p.key[0]===k);
+  function sync(){
+    const all=k=>group(k).length>0&&group(k).every(p=>p.on);
+    const down=all('d');
+    parts.forEach(p=>{ if(p.key==='cap') p.on=down; });
+    box.querySelector('[data-act=dividers]').setAttribute('aria-pressed',down);
+    box.querySelector('[data-act=extenders]').setAttribute('aria-pressed',all('e'));
+  }
+  if(box.id==='table'){
+    for(const [act,k] of [['dividers','d'],['extenders','e']]) box.querySelector('[data-act='+act+']').addEventListener('click',()=>{
+      const on=!group(k).every(p=>p.on); group(k).forEach(p=>p.on=on); sync();
+    });
+    const chairBtn=box.querySelector('[data-act=chairs]');
+    chairBtn.addEventListener('click',()=>{
+      const hide=chairBtn.getAttribute('aria-pressed')!=='true';
+      chairs.forEach(o=>o.visible=!hide); chairBtn.setAttribute('aria-pressed',hide);
+    });
+  }
+  // which divider or extender was clicked
+  const ray=new THREE.Raycaster();
+  function pick(e){
+    const r=el.getBoundingClientRect();
+    ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+    const hit=ray.intersectObject(model,true).find(h=>h.object.visible&&!chairs.includes(h.object));
+    if(!hit) return null;
+    const own=parts.find(p=>p.o===hit.object&&p.key!=='cap');
+    if(own) return own.key;
+    const q=model.worldToLocal(hit.point.clone());   // CAD coords again
+    const ax=Math.abs(q.x), ay=Math.abs(q.y);
+    if(q.z>.6&&q.z<.77){
+      // a lowered divider: its slot along the diagonal of the top
+      if(ax<.87&&ay<.87&&ax>.1&&Math.abs(ax-ay)<.1) return 'd'+Math.sign(q.x)+Math.sign(q.y);
+      // a stowed extender: the table edge above it
+      const x=ax>ay, out=x?ax:ay, side=x?q.x:q.y, along=x?q.y:q.x;
+      const key='e'+(x?'x':'y')+Math.sign(side), shelf=parts.find(p=>p.key===key);
+      const lat=(x?(side<0?-.35:.35):(side<0?.35:-.35));
+      if(shelf&&out>.78&&Math.abs(along-lat)<.27) return key;
+    }
+    return null;
+  }
 
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
@@ -1431,8 +1509,9 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   new ResizeObserver(resize).observe(box); resize();
   (function tick(){
     requestAnimationFrame(tick);
-    if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
+    if(!drag&&!hover&&Date.now()>rest){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
+    for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
     if(hinges.length){
       fold+=(pressed('fold')-fold)*.08; apart+=(pressed('apart')-apart)*.08;
       for(const h of hinges){
