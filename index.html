@@ -403,6 +403,10 @@ nav{
 .pcard.row.flip .viewer{order:2;}
 .skills-section .skills-grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:0 auto;}
 @media(max-width:600px){.skills-section{padding-left:1rem;padding-right:1rem;}.skills-section .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}.skills-section .skill-card{padding-left:.4rem;padding-right:.4rem;}.skills-section .skill-name{font-size:.75rem;letter-spacing:.03em;overflow-wrap:anywhere;}}
+.viewer.model.full{position:fixed;inset:0;height:auto;z-index:6000;touch-action:none;}
+.viewer.model.full canvas{touch-action:none;}
+body.viewer-open{overflow:hidden;}
+.viewer.model .v-hint{color:rgba(0,212,255,.55);}
 .about-facts{list-style:none;margin-top:1.5rem;}
 .about-facts li{font-size:.9rem;line-height:1.8;padding:.55rem 0 .55rem 1rem;border-left:2px solid var(--cyan);margin-bottom:.6rem;}
 .about-facts b{color:var(--white);font-weight:600;}
@@ -866,7 +870,11 @@ body::after{
   <article class="pcard row">
     <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
-      <span class="v-hint" aria-hidden="true">Drag to rotate</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="wire" aria-pressed="false">Wireframe</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_01</p>
@@ -879,7 +887,11 @@ body::after{
   <article class="pcard row flip">
     <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
-      <span class="v-hint" aria-hidden="true">Drag to rotate</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="wire" aria-pressed="false">Wireframe</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_02</p>
@@ -1175,6 +1187,9 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   scene.add(new THREE.HemisphereLight(0xffffff,0x667788,1.1));
   const sun=new THREE.DirectionalLight(0xffffff,.9); sun.position.set(4,8,6); scene.add(sun);
   const turn=new THREE.Group(); scene.add(turn);
+  const cyan=new THREE.PointLight(0x00d4ff,.7,20), mag=new THREE.PointLight(0xff0080,.7,20);
+  cyan.position.set(-4,1,2); mag.position.set(4,-1,-2); scene.add(cyan,mag);
+  let zoom=1, wire=false;
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1199,14 +1214,16 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     m.traverse(o=>{ if(o.isMesh){ o.material.metalness=.1; o.material.roughness=.7; o.material.side=THREE.DoubleSide; } });
     const b=new THREE.Box3().setFromObject(m), c=b.getCenter(new THREE.Vector3()), d=b.getSize(new THREE.Vector3());
     m.position.sub(c);
+    m.updateMatrixWorld(true);
+    const verts=[];
+    if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
+      for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     turn.add(m);
+    m.traverse(o=>{ if(o.isMesh) o.material.wireframe=wire; });
+    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x00d4ff,0x1b4f78);
+    grid.material.transparent=true; grid.material.opacity=.3; grid.position.y=-d.y/2*1.02; turn.add(grid);
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
-    if('fit' in box.dataset){
-      m.updateMatrixWorld(true); pts=[];
-      m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
-        for(let i=0;i<a.count;i++) pts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
-      fit();
-    }
+    if('fit' in box.dataset){ pts=verts; fit(); }
   });
 
   let drag=null, rx=+box.dataset.tilt||0, ry='fit' in box.dataset?0:.6, t=0;
@@ -1226,7 +1243,41 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
     cam.position.set(0,2.2,Math.max(5.5,7/cam.aspect)); cam.lookAt(0,0,0);
     fit();
+    cam.position.multiplyScalar(zoom);
   }
+
+  // Wireframe and full screen
+  const wireBtn=box.querySelector('[data-act=wire]'), fullBtn=box.querySelector('[data-act=full]');
+  wireBtn.addEventListener('click',()=>{
+    wire=!wire; wireBtn.setAttribute('aria-pressed',wire);
+    turn.traverse(o=>{ if(o.isMesh) o.material.wireframe=wire; });
+  });
+  const home=document.createComment('viewer');
+  function setFull(on){
+    if(on===box.classList.contains('full')) return;
+    // move to <body>: the card's transform would otherwise trap position:fixed
+    if(on){ box.before(home); document.body.appendChild(box); } else home.replaceWith(box);
+    box.classList.toggle('full',on); document.body.classList.toggle('viewer-open',on);
+    fullBtn.textContent=on?'✕ Close':'⛶ Full'; fullBtn.setAttribute('aria-pressed',on);
+    el.style.touchAction=on?'none':'pan-y';
+    zoom=1; resize(); fullBtn.focus({preventScroll:true});
+  }
+  fullBtn.addEventListener('click',()=>setFull(!box.classList.contains('full')));
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setFull(false); });
+  const setZoom=z=>{ zoom=Math.max(.35,Math.min(2,z)); resize(); };
+  el.addEventListener('wheel',e=>{
+    if(!box.classList.contains('full')) return;
+    e.preventDefault(); setZoom(zoom*(e.deltaY>0?1.1:.9));
+  },{passive:false});
+  let pinch=0;
+  el.addEventListener('touchmove',e=>{
+    if(!box.classList.contains('full')||e.touches.length!==2) return;
+    drag=null;
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinch) setZoom(zoom*pinch/d);
+    pinch=d;
+  });
+  el.addEventListener('touchend',()=>pinch=0);
   new ResizeObserver(resize).observe(box); resize();
   (function tick(){
     requestAnimationFrame(tick);
