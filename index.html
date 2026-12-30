@@ -397,8 +397,16 @@ nav{
 }
 
 .pcard.solo{grid-template-columns:1fr;min-height:0;}
-.viewer.model{height:520px;min-height:0;background:#c5ccd6;touch-action:pan-y;}
-@media(max-width:900px){.viewer.model{height:340px;}}
+.viewer.model{height:520px;min-height:0;touch-action:pan-y;background:radial-gradient(ellipse at 50% 50%,#17304a 0%,#0a1422 55%,#05080f 100%);}
+.pcard.row{grid-template-columns:62% 38%;min-height:0;}
+.pcard.row.flip{grid-template-columns:38% 62%;}
+.pcard.row.flip .viewer{order:2;}
+.skills-section .skills-grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:0 auto;}
+@media(max-width:600px){.skills-section{padding-left:1rem;padding-right:1rem;}.skills-section .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}.skills-section .skill-card{padding-left:.4rem;padding-right:.4rem;}.skills-section .skill-name{font-size:.75rem;letter-spacing:.03em;overflow-wrap:anywhere;}}
+.about-facts{list-style:none;margin-top:1.5rem;}
+.about-facts li{font-size:.9rem;line-height:1.8;padding:.55rem 0 .55rem 1rem;border-left:2px solid var(--cyan);margin-bottom:.6rem;}
+.about-facts b{color:var(--white);font-weight:600;}
+@media(max-width:900px){.viewer.model{height:340px;}.pcard.row,.pcard.row.flip{grid-template-columns:1fr;}.pcard.row.flip .viewer{order:0;}}
 .pcard{
   display:grid;grid-template-columns:55% 45%;
   background:var(--card);
@@ -781,7 +789,7 @@ body::after{
     <li><a href="#about">About</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#skills">Skills</a></li>
-    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#timeline">Experience</a></li>
     <li><a href="#contact">Contact</a></li>
     <li><a href="https://www.linkedin.com/in/justin-hnat-747023349/" target="_blank" class="nav-linkedin" rel="noopener">LinkedIn ↗</a></li>
   </ul>
@@ -839,28 +847,11 @@ body::after{
     <div class="about-text">
       <h2>About <span>Me</span></h2>
       <p>I'm Justin Hnat, a sophomore studying Mechanical Engineering at Penn State University. I'm interested in 3D design, rapid prototyping, and building software tools.</p>
-      <div class="skill-bars" aria-label="Skill levels">
-        <div class="skill-row">
-          <div class="skill-header"><span>Fusion 360</span><span class="pct">90%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-w="90"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-header"><span>Blender</span><span class="pct">75%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-w="75"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-header"><span>3D Printing / FDM</span><span class="pct">85%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-w="85"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-header"><span>CAD / Parametric Design</span><span class="pct">88%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-w="88"></div></div>
-        </div>
-        <div class="skill-row">
-          <div class="skill-header"><span>MATLAB</span><span class="pct">60%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-w="60"></div></div>
-        </div>
-      </div>
+      <ul class="about-facts">
+        <li><b>B.S. Mechanical Engineering</b>, minor in Engineering Design. Expected May 2029.</li>
+        <li><b>Triangle Academic Excellence Award</b>, Fall 2026.</li>
+        <li><b>Involved in</b> Engineering House, ASME BattleBots, HackPSU, Nittany AI Student Society and THON.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -872,28 +863,29 @@ body::after{
   <div class="sec-line"></div>
 </div>
 <section class="projects" aria-label="Projects">
-  <article class="pcard solo">
-    <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
+  <article class="pcard row">
+    <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <span class="v-hint" aria-hidden="true">Drag to rotate</span>
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_01</p>
-      <h3>Eco-Friendly Pavilion</h3>
-      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Sustainability</span></div>
-      <p>An EDSGN 100 team design for an outdoor campus space where students can study and eat healthy. Features rooftop solar panels, a sink, an electric oven, plants, cabinets and a ladder.</p>
+      <h3>Casino Table</h3>
+      <div class="tags"><span class="tag">EDSGN 100</span><span class="tag">CAD Assembly</span><span class="tag mag">Slot Machines</span></div>
+      <p>A casino table designed for EDSGN 100, about 16 ft by 8 ft, with three slot machines, a roulette wheel and card tables.</p>
+      <p><strong>My role:</strong> I designed the slot machines and brought every part together into one assembly.</p>
     </div>
   </article>
-  <article class="pcard solo">
-    <div class="viewer model" id="truck" data-model="portable-truck-bed.glb" data-tilt="0.5" data-fit aria-label="Portable truck bed 3D model">
+  <article class="pcard row flip">
+    <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <span class="v-hint" aria-hidden="true">Drag to rotate</span>
     </div>
     <div class="cinfo">
       <p class="c-num">PROJECT_02</p>
-      <h3>Portable Truck Bed</h3>
-      <div class="tags"><span class="tag">EDSGN 100</span><span class="tag mag">CAD</span></div>
-      <p>A truck bed design for EDSGN 100 that carries a portable casino, with three slot machines, a roulette wheel and card tables, about 16 ft by 8 ft.</p>
+      <h3>Eco-Friendly Pavilion</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Sustainability</span></div>
+      <p>An EDSGN 100 team design for an outdoor campus space where students can study and eat healthy. Features rooftop solar panels, a sink, an electric oven, plants, cabinets and a ladder.</p>
     </div>
   </article>
   <article class="pcard solo">
@@ -919,46 +911,46 @@ body::after{
 </div>
 <section class="skills-section" aria-label="Skills">
   <div class="skills-grid">
-    <div class="skill-card" data-delay="0"><span class="skill-icon">⚙️</span><div class="skill-name">Fusion 360</div><div class="skill-level">CAD · Simulation</div></div>
-    <div class="skill-card" data-delay="1"><span class="skill-icon">🔷</span><div class="skill-name">Blender</div><div class="skill-level">Sculpt · Render</div></div>
-    <div class="skill-card" data-delay="2"><span class="skill-icon">🖨️</span><div class="skill-name">FDM Printing</div><div class="skill-level">Prototyping</div></div>
-    <div class="skill-card" data-delay="3"><span class="skill-icon">📐</span><div class="skill-name">SolidWorks</div><div class="skill-level">Mechanical CAD</div></div>
-    <div class="skill-card" data-delay="4"><span class="skill-icon">📊</span><div class="skill-name">MATLAB</div><div class="skill-level">Analysis · Scripting</div></div>
-    <div class="skill-card" data-delay="5"><span class="skill-icon">🧮</span><div class="skill-name">Ansys</div><div class="skill-level">FEA · CFD</div></div>
+    <div class="skill-card" data-delay="0"><span class="skill-icon">⚙️</span><div class="skill-name">Fusion 360</div><div class="skill-level">CAD · Assemblies</div></div>
+    <div class="skill-card" data-delay="1"><span class="skill-icon">🛣️</span><div class="skill-name">OpenRoads</div><div class="skill-level">MicroStation · InRoads</div></div>
+    <div class="skill-card" data-delay="2"><span class="skill-icon">📏</span><div class="skill-name">Engineering Drawings</div><div class="skill-level">Design Documentation</div></div>
+    <div class="skill-card" data-delay="3"><span class="skill-icon">🖨️</span><div class="skill-name">3D Printing</div><div class="skill-level">Prototyping</div></div>
+    <div class="skill-card" data-delay="4"><span class="skill-icon">📐</span><div class="skill-name">Bluebeam</div><div class="skill-level">Plan Review</div></div>
+    <div class="skill-card" data-delay="5"><span class="skill-icon">📊</span><div class="skill-name">Excel</div><div class="skill-level">Data Analysis</div></div>
   </div>
 </section>
 
 <!-- TIMELINE -->
 <div class="sec-head" id="timeline">
-  <p class="sec-eyebrow">// ACADEMIC_LOG.txt</p>
-  <h2>Timeline</h2>
+  <p class="sec-eyebrow">// WORK_LOG.txt</p>
+  <h2>Experience</h2>
   <div class="sec-line"></div>
 </div>
-<section class="timeline-section" aria-label="Timeline">
+<section class="timeline-section" aria-label="Experience">
   <div class="timeline">
     <div class="t-item">
       <div class="t-dot"></div>
-      <div class="t-year">2023</div>
-      <div class="t-title">First 3D Print</div>
-      <div class="t-desc">Completed first successful FDM print and became fascinated with the intersection of digital design and physical fabrication.</div>
+      <div class="t-year">Jun – Aug 2026</div>
+      <div class="t-title">Traffic Engineering Intern · HNTB</div>
+      <div class="t-desc">Calculated pedestrian clearance times and analyzed peak-hour traffic to check ADA-compliant crossing times at 14 intersections. Prepared traffic signal design plans in OpenRoads, updated signal wiring diagrams and took field measurements.</div>
     </div>
     <div class="t-item">
       <div class="t-dot"></div>
-      <div class="t-year">2024</div>
-      <div class="t-title">Learned Fusion 360</div>
-      <div class="t-desc">Mastered parametric CAD modeling in Fusion 360, building increasingly complex multi-body assemblies and running basic simulations.</div>
+      <div class="t-year">Aug 2026 – Present</div>
+      <div class="t-title">Rush Chair · Triangle Fraternity</div>
+      <div class="t-desc">Organize recruitment, coordinate with professors to reach STEM students and present to residence halls. Recruited 16 new members.</div>
     </div>
     <div class="t-item">
       <div class="t-dot"></div>
-      <div class="t-year">2025</div>
-      <div class="t-title">Enrolled at Penn State · ME</div>
-      <div class="t-desc">Began Mechanical Engineering studies at Penn State University. Joined the engineering design community and started building this portfolio.</div>
+      <div class="t-year">Sep 2026</div>
+      <div class="t-title">Team Lead · Fresh START Day of Service</div>
+      <div class="t-desc">Led volunteers, coordinated schedules and transportation, and kept the team safe.</div>
     </div>
     <div class="t-item">
       <div class="t-dot"></div>
-      <div class="t-year">2026 →</div>
-      <div class="t-title">Sophomore · Now</div>
-      <div class="t-desc">Continuing to expand engineering knowledge. Seeking internship opportunities in mechanical design, product development, and rapid prototyping.</div>
+      <div class="t-year">May 2023 – Jun 2025</div>
+      <div class="t-title">Team Member · Duck Donuts</div>
+      <div class="t-desc">Prepared orders, ran the register and handled closing duties.</div>
     </div>
   </div>
 </section>

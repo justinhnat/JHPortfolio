@@ -6,7 +6,7 @@ Mechanical Engineering student at Penn State (Class of 2029).
 
 ## Projects
 - **Eco-Friendly Pavilion**: EDSGN 100 team design
-- **Portable Truck Bed**: a portable casino for EDSGN 100
+- **Casino Table**: EDSGN 100 assembly with slot machines, roulette and card tables
 - **Macro Tracker**: React, TypeScript, Supabase
 
 Built with HTML, CSS, JavaScript and Three.js.
