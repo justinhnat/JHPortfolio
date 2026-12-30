@@ -1100,6 +1100,7 @@ body::after{
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
         <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
+        <button type="button" class="vbtn" data-v1 aria-pressed="false">Version 1</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1110,7 +1111,7 @@ body::after{
       <h3>Additive III Challenge</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">PrusaSlicer</span><span class="tag mag">Learning Factory</span></div>
       <p><strong>Challenge:</strong> a fixture designed for machining was far heavier and stiffer than it needed to be. Only the holes mattered: two in line that let a rod rotate, and a 0.5″ deep one holding a rod with about 2.5 lb hung 10″ out.</p>
-      <p><strong>What I changed:</strong> I turned the solid block into a light truss inside the same 2.5″ square, cutting solid volume by about 72%. Version 2, printed in PETG, met the requirements: under 45 minutes, part under 12 g and under 17 g of material with supports.</p>
+      <p><strong>What I changed:</strong> I turned the solid block into a light truss inside the same 2.5″ square, cutting solid volume by about 72%. Version 1, in PLA, didn’t work. For version 2 I thinned the frame (about 29% less volume) and printed it in PETG, which met the requirements: under 45 minutes, part under 12 g and under 17 g of material with supports.</p>
     </div>
   </article>
   </div>
@@ -1440,13 +1441,17 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.dataset.partNum){   // b = the part I started from, a = my redesign
       const num=box.dataset.partNum, pieces={};
       m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) (pieces[part]=pieces[part]||[]).push(o); });
-      const beforeBtn=box.querySelector('[data-before]');
-      let before=false;
+      // a = final, b = the part I started from, c = my first attempt
+      const views=[['b','[data-before]','Before'],['c','[data-v1]','Version 1']].map(([k,sel,label])=>({k,label,btn:box.querySelector(sel)})).filter(v=>v.btn);
+      let view='a';
       const show=()=>{
-        for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===(before?'b':'a')+num);
-        beforeBtn.hidden=!pieces['b'+num]; beforeBtn.setAttribute('aria-pressed',before); beforeBtn.textContent=before?'After':'Before';
+        for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===view+num);
+        for(const v of views){
+          v.btn.hidden=!pieces[v.k+num]; v.btn.setAttribute('aria-pressed',view===v.k);
+          v.btn.textContent=view===v.k?'After':v.label;
+        }
       };
-      beforeBtn.addEventListener('click',()=>{ before=!before; show(); });
+      views.forEach(v=>v.btn.addEventListener('click',()=>{ view=view===v.k?'a':v.k; show(); }));
       show();
     }
     flipper.add(m);
