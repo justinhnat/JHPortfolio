@@ -1446,14 +1446,15 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       const views=[['b','[data-before]','Before'],['c','[data-v1]','V1'],['a','[data-v2]','V2']].map(([k,sel,label])=>({k,label,btn:box.querySelector(sel)})).filter(v=>v.btn);
       let view='a';
       const fixed=!!box.querySelector('[data-v2]');   // with versions, labels stay put and the current one is lit
+      const back=v=>view===v.k&&(v.k==='b'||!fixed);   // showing the original: that button becomes After
       const show=()=>{
         for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===view+num);
         for(const v of views){
           v.btn.hidden=!pieces[v.k+num]; v.btn.setAttribute('aria-pressed',view===v.k);
-          v.btn.textContent=!fixed&&view===v.k?'After':v.label;
+          v.btn.textContent=back(v)?'After':v.label;
         }
       };
-      views.forEach(v=>v.btn.addEventListener('click',()=>{ view=!fixed&&view===v.k?'a':v.k; show(); }));
+      views.forEach(v=>v.btn.addEventListener('click',()=>{ view=back(v)?'a':v.k; show(); }));
       show();
     }
     flipper.add(m);
