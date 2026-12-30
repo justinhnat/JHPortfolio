@@ -434,6 +434,7 @@ nav{
 .sketches figure{margin:.8rem 0 0;}
 .sketches img{width:100%;height:auto;display:block;background:#fff;}
 .sketches figcaption{font-size:.75rem;color:#c8d6e8;margin-top:.3rem;}
+#lion .vbtn[data-item="football"][aria-pressed="true"]{background:rgba(255,140,0,.28);border-color:#ff8c00;color:#fff;box-shadow:0 0 8px rgba(255,140,0,.35);}
 .viewer.model.full{position:fixed;inset:0;height:auto;z-index:6000;touch-action:none;}
 .viewer.model.full canvas{touch-action:none;}
 body.viewer-open{overflow:hidden;}
@@ -504,9 +505,9 @@ body.viewer-open{overflow:hidden;}
   color:var(--cyan);padding:.3rem .65rem;cursor:pointer;
   transition:all .2s;
 }
-.vbtn:hover{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,.2);}
+@media(hover:hover){.vbtn:hover{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,.2);}}
 .vbtn.mag{color:var(--mag);border-color:var(--mag-border);}
-.vbtn.mag:hover{border-color:var(--mag);box-shadow:0 0 8px rgba(255,0,128,.2);}
+@media(hover:hover){.vbtn.mag:hover{border-color:var(--mag);box-shadow:0 0 8px rgba(255,0,128,.2);}}
 
 .cinfo{
   padding:3rem 3rem 2.5rem;
@@ -1142,7 +1143,7 @@ body::after{
     <div class="cinfo">
       <p class="c-num">PROJECT_11</p>
       <h3>Jake the Skater Minifigure</h3>
-      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">3D Printing</span><span class="tag mag">Prototyping</span></div>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">3D Printing</span><span class="tag mag">Prototyping</span></div>
       <p>A character built on a basic 3D-printed minifigure, with a sculpted cap, arms with hands and elbow pads, and a detachable skateboard.</p>
       <p><strong>Prototyping:</strong> The skateboard is cardboard and straws, with two slots sized to the legs so the figure lifts off. The knee pads from the first prototype became a belt in the second.</p>
       <div class="shots">
