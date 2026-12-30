@@ -412,6 +412,7 @@ nav{
 .viewer.model .v-controls{right:14px;}
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
 @media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}}
+.items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
@@ -983,6 +984,13 @@ body::after{
   <article class="pcard row">
     <div class="viewer model" id="lion" data-model="nittany-lion.glb" data-zoom="0.82" aria-label="Nittany Lion minifigure 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="items" role="group" aria-label="Item in the lion's hand">
+        <button type="button" class="vbtn" data-item="trophy" aria-pressed="true">Trophy</button>
+        <button type="button" class="vbtn" data-item="saber" aria-pressed="false">Lightsaber</button>
+        <button type="button" class="vbtn" data-item="shield" aria-pressed="false">PSU Shield</button>
+        <button type="button" class="vbtn" data-item="phones" aria-pressed="false">Headphones</button>
+        <button type="button" class="vbtn" data-item="dagger" aria-pressed="false">Dagger</button>
+      </div>
       <div class="v-controls">
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
@@ -1374,6 +1382,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     if(box.id==='table') setupTable(m,c);
+    if(box.id==='lion') setupLion(m,c);
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
@@ -1404,6 +1413,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   function resize(){
     const w=box.clientWidth,h=box.clientHeight;
     renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+    if(box.id==='lion'){ if(w<500) cam.setViewOffset(w,h,-30,0,w,h); else cam.clearViewOffset(); }   // phones: nudge right, clear of the item list
     cam.position.set(0,2.2,Math.max(5.5,7/cam.aspect)); cam.lookAt(0,0,0);
     fit();
     cam.position.multiplyScalar(zoom);
@@ -1492,6 +1502,55 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     return null;
   }
 
+  // Lion: whichever item you pick goes in its hand, and the trophy takes the empty spot
+  let items=null;
+  function setupLion(m,c){
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    const meshes=[]; m.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+    m.rotation.x=0; m.position.set(0,0,0); m.updateMatrixWorld(true);   // measure in CAD coords (metres, Z up)
+    const hand=V(-.0719,.0588,.051);                                     // tip of the peg in the hand
+    const tilt=new THREE.Quaternion().setFromUnitVectors(V(0,0,1),V(-.431,-.895,.118).normalize());
+    const spots={saber:V(.0014,.115,.012),shield:V(.0014,.0824,.012),phones:V(.0014,.0496,.012),dagger:V(.0014,.0168,.012)};
+    items={};
+    for(const [k,p] of Object.entries(Object.assign({trophy:hand},spots))){
+      const g=new THREE.Group(); g.position.copy(p); m.add(g);
+      const q=new THREE.Quaternion();
+      items[k]={g,home:p,from:{p:p.clone(),q:q.clone()},to:{p:p.clone(),q},t:1};
+    }
+    m.updateMatrixWorld(true);
+    for(const o of meshes){
+      const bb=new THREE.Box3(), at=o.geometry.attributes.position;   // exact bounds, vertex by vertex
+      for(let i=0;i<at.count;i++) bb.expandByPoint(V().fromBufferAttribute(at,i).applyMatrix4(o.matrixWorld));
+      const p=bb.getCenter(V());
+      let k=null;
+      if(Math.abs(p.x-.0014)<.004) k=p.y>.1?'saber':p.y>.066?'shield':p.y>.03?'phones':'dagger';
+      else if(bb.max.x<-.065&&bb.min.z>.045&&bb.max.z<.07) k='trophy';
+      if(k) items[k].g.attach(o);
+    }
+    m.rotation.x=-Math.PI/2; m.position.copy(c).negate(); m.updateMatrixWorld(true);
+    const hold=name=>{
+      for(const [k,it] of Object.entries(items)){
+        let p=it.home, q=new THREE.Quaternion();
+        if(k===name&&k!=='trophy'){ p=hand; q=tilt.clone(); }
+        if(k==='trophy'&&name!=='trophy'){ p=spots[name]; q=tilt.clone().invert(); }
+        if(p.equals(it.to.p)) continue;
+        it.from={p:it.g.position.clone(),q:it.g.quaternion.clone()}; it.to={p:p.clone(),q}; it.t=0;
+      }
+      box.querySelectorAll('[data-item]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.item===name));
+    };
+    box.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>hold(b.dataset.item)));
+  }
+  function moveItems(){
+    for(const it of Object.values(items)){
+      if(it.t>=1) continue;
+      it.t=Math.min(1,it.t+.02);
+      const e=it.t*it.t*(3-2*it.t);
+      it.g.position.lerpVectors(it.from.p,it.to.p,e);
+      it.g.position.z+=Math.sin(Math.PI*e)*.11;   // lift over the lion, not through it
+      it.g.quaternion.copy(it.from.q).slerp(it.to.q,e);
+    }
+  }
+
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
   const home=document.createComment('viewer');
@@ -1525,6 +1584,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     requestAnimationFrame(tick);
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
+    if(items) moveItems();
     for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
     if(hinges.length){
       fold+=(pressed('fold')-fold)*.08; apart+=(pressed('apart')-apart)*.08;
