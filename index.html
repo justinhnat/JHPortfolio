@@ -1081,7 +1081,8 @@ body::after{
     <div class="viewer model" id="additive2" data-model="additive.glb?v=3" data-part-num="2" data-zoom="0.82" aria-label="Additive II challenge part 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
+        <button type="button" class="vbtn" data-before aria-pressed="false">Original</button>
+        <button type="button" class="vbtn" data-final aria-pressed="true">Redesign</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1099,7 +1100,7 @@ body::after{
     <div class="viewer model" id="additive3" data-model="additive.glb?v=3" data-part-num="3" data-zoom="0.82" aria-label="Additive III challenge part 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
-        <button type="button" class="vbtn" data-before aria-pressed="false">Before</button>
+        <button type="button" class="vbtn" data-before aria-pressed="false">Original</button>
         <button type="button" class="vbtn" data-v1 aria-pressed="false">V1</button>
         <button type="button" class="vbtn" data-v2 aria-pressed="true">V2</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
@@ -1443,18 +1444,13 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
       const num=box.dataset.partNum, pieces={};
       m.traverse(o=>{ const part=o.userData.part||(o.parent&&o.parent.userData.part); if(o.isMesh&&part) (pieces[part]=pieces[part]||[]).push(o); });
       // a = final, b = the part I started from, c = my first attempt
-      const views=[['b','[data-before]','Before'],['c','[data-v1]','V1'],['a','[data-v2]','V2']].map(([k,sel,label])=>({k,label,btn:box.querySelector(sel)})).filter(v=>v.btn);
+      const views=[['b','[data-before]'],['c','[data-v1]'],['a','[data-v2],[data-final]']].map(([k,sel])=>({k,btn:box.querySelector(sel)})).filter(v=>v.btn);
       let view='a';
-      const fixed=!!box.querySelector('[data-v2]');   // with versions, labels stay put and the current one is lit
-      const back=v=>view===v.k&&(v.k==='b'||!fixed);   // showing the original: that button becomes After
       const show=()=>{
         for(const [k,list] of Object.entries(pieces)) list.forEach(o=>o.visible=k===view+num);
-        for(const v of views){
-          v.btn.hidden=!pieces[v.k+num]; v.btn.setAttribute('aria-pressed',view===v.k);
-          v.btn.textContent=back(v)?'After':v.label;
-        }
+        for(const v of views) v.btn.setAttribute('aria-pressed',view===v.k);
       };
-      views.forEach(v=>v.btn.addEventListener('click',()=>{ view=back(v)?'a':v.k; show(); }));
+      views.forEach(v=>v.btn.addEventListener('click',()=>{ view=v.k; show(); }));
       show();
     }
     flipper.add(m);
