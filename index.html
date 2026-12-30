@@ -401,6 +401,15 @@ nav{
 .pcard.row{grid-template-columns:62% 38%;min-height:0;}
 .pcard.row.flip{grid-template-columns:38% 62%;}
 .pcard.row.flip .viewer{order:2;}
+@media(min-width:901px){.pcard.row>.viewer.model:not(.full){height:auto;min-height:520px;}}
+/* two smaller projects side by side */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;align-items:stretch;max-width:900px;width:100%;margin:0 auto;}
+.duo .viewer.model:not(.full){height:300px;}
+.duo .pcard{align-content:start;}
+.duo .cinfo{padding:1.5rem;justify-content:flex-start;align-self:start;}
+.duo .cinfo h3{font-size:1.15rem;}
+.duo .cinfo p{font-size:.82rem;}
+@media(max-width:900px){.duo{grid-template-columns:1fr;}}
 .skills-section .skills-grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:0 auto;}
 @media(max-width:600px){.skills-section{padding-left:1rem;padding-right:1rem;}.skills-section .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}.skills-section .skill-card{padding-left:.4rem;padding-right:.4rem;}.skills-section .skill-name{font-size:.75rem;letter-spacing:.03em;overflow-wrap:anywhere;}}
 .viewer.model.full{position:fixed;inset:0;height:auto;z-index:6000;touch-action:none;}
@@ -868,39 +877,6 @@ body::after{
 </div>
 <section class="projects" aria-label="Projects">
   <article class="pcard row">
-    <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
-      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
-      <div class="v-controls">
-        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
-        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
-      </div>
-      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
-    </div>
-    <div class="cinfo">
-      <p class="c-num">PROJECT_01</p>
-      <h3>Casino Table</h3>
-      <div class="tags"><span class="tag">EDSGN 100</span><span class="tag">CAD Assembly</span><span class="tag mag">Slot Machines</span></div>
-      <p>A casino table designed for EDSGN 100, about 16 ft by 8 ft, with three slot machines, a roulette wheel and card tables.</p>
-      <p><strong>My role:</strong> I designed the slot machines and brought every part together into one assembly.</p>
-    </div>
-  </article>
-  <article class="pcard row flip">
-    <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
-      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
-      <div class="v-controls">
-        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
-        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
-      </div>
-      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
-    </div>
-    <div class="cinfo">
-      <p class="c-num">PROJECT_02</p>
-      <h3>Eco-Friendly Pavilion</h3>
-      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Sustainability</span></div>
-      <p>An EDSGN 100 team design for an outdoor campus space where students can study and eat healthy. Features rooftop solar panels, a sink, an electric oven, plants, cabinets and a ladder.</p>
-    </div>
-  </article>
-  <article class="pcard row">
     <div class="viewer model" id="table" data-model="study-table.glb" aria-label="Adjustable Collaborative Study Table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -910,7 +886,7 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_03</p>
+      <p class="c-num">PROJECT_01</p>
       <h3>Adjustable Collaborative Study Table</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 367</span><span class="tag">Team of 4</span><span class="tag mag">Human-Centered Design</span></div>
       <p>A table for four students, with collapsible X-shaped privacy dividers, warm/cool lighting, side outlets and slide-out desk extenders.</p>
@@ -920,7 +896,7 @@ body::after{
     </div>
   </article>
   <article class="pcard row flip">
-    <div class="viewer model" id="night" data-model="nightstand.glb" aria-label="Adjustable Multifunctional Nightstand 3D model">
+    <div class="viewer model" id="casino" data-model="casino-table.glb" data-tilt="0.5" data-fit aria-label="Casino table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
@@ -929,15 +905,30 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_04</p>
-      <h3>Adjustable Multifunctional Nightstand</h3>
-      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Summer 2025</span><span class="tag mag">Product Design</span></div>
-      <p>A Clash Royale themed nightstand with a screw-adjusted tray table, LED lighting, a Bluetooth speaker, hidden storage and a mirror.</p>
-      <p><strong>My work:</strong> I modeled the design in Fusion 360 and produced assembly renderings and engineering drawings.</p>
-      <p><strong>Credit: The Clash Royale decorations are downloaded Thingiverse models, not my own designs.</strong></p>
+      <p class="c-num">PROJECT_02</p>
+      <h3>Casino Table</h3>
+      <div class="tags"><span class="tag">EDSGN 100</span><span class="tag">CAD Assembly</span><span class="tag mag">Slot Machines</span></div>
+      <p>A casino table designed for EDSGN 100, about 16 ft by 8 ft, with three slot machines, a roulette wheel and card tables.</p>
+      <p><strong>My role:</strong> I designed the slot machines and brought every part together into one assembly.</p>
     </div>
   </article>
   <article class="pcard row">
+    <div class="viewer model" id="pav" data-model="pavilion.glb" aria-label="Eco-Friendly Pavilion 3D model">
+      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+    </div>
+    <div class="cinfo">
+      <p class="c-num">PROJECT_03</p>
+      <h3>Eco-Friendly Pavilion</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Team of 4</span><span class="tag mag">Sustainability</span></div>
+      <p>An EDSGN 100 team design for an outdoor campus space where students can study and eat healthy. Features rooftop solar panels, a sink, an electric oven, plants, cabinets and a ladder.</p>
+    </div>
+  </article>
+  <article class="pcard row flip">
     <div class="viewer model" id="lion" data-model="nittany-lion.glb" data-zoom="0.82" aria-label="Nittany Lion minifigure 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -947,14 +938,33 @@ body::after{
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
     <div class="cinfo">
-      <p class="c-num">PROJECT_05</p>
+      <p class="c-num">PROJECT_04</p>
       <h3>Nittany Lion Minifigure</h3>
       <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Summer 2025</span><span class="tag mag">3D Printing</span></div>
       <p>A modular, 3D-printable Nittany Lion with interchangeable parts, joined by standardized male and female connectors.</p>
       <p><strong>Design for printing:</strong> I laid out the print bed to minimize supports, lowered infill to save filament, used organic supports for easier removal and cut unneeded geometry.</p>
     </div>
   </article>
-  <article class="pcard row flip">
+  <div class="duo">
+  <article class="pcard solo">
+    <div class="viewer model" id="night" data-model="nightstand.glb" aria-label="Adjustable Multifunctional Nightstand 3D model">
+      <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="v-controls">
+        <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
+        <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+      </div>
+      <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
+    </div>
+    <div class="cinfo">
+      <p class="c-num">PROJECT_05</p>
+      <h3>Adjustable Multifunctional Nightstand</h3>
+      <div class="tags"><span class="tag">Fusion 360</span><span class="tag">EDSGN 100</span><span class="tag">Summer 2025</span><span class="tag mag">Product Design</span></div>
+      <p>A Clash Royale themed nightstand with a screw-adjusted tray table, LED lighting, a Bluetooth speaker, hidden storage and a mirror.</p>
+      <p><strong>My work:</strong> I modeled the design in Fusion 360 and produced assembly renderings and engineering drawings.</p>
+      <p><strong>Credit: The Clash Royale decorations are downloaded Thingiverse models, not my own designs.</strong></p>
+    </div>
+  </article>
+  <article class="pcard solo">
     <div class="viewer model" id="rail" data-model="rail.glb" aria-label="Automatic Collapsible Rail 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
@@ -971,6 +981,7 @@ body::after{
       <p><strong>Approach:</strong> Our team focused on one user's pain points in public restrooms, then went from hand sketches to a final CAD model.</p>
     </div>
   </article>
+  </div>
   <p style="text-align:center">More CAD projects coming soon.</p>
 </section>
 
