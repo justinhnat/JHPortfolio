@@ -407,6 +407,11 @@ nav{
 .duo .viewer.model:not(.full){height:300px;}
 .duo .pcard{align-content:start;}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem;}
+.shapes{flex-basis:100%;display:flex;gap:.4rem;}
+.shapes .vbtn{min-width:2.6rem;}
+.viewer.model .v-controls{right:14px;}
+.viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
+@media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
@@ -894,6 +899,11 @@ body::after{
     <div class="viewer model" id="table" data-model="study-table.glb" aria-label="Adjustable Collaborative Study Table 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <div class="shapes" role="group" aria-label="Divider layout">
+          <button type="button" class="vbtn" data-shape="X" aria-pressed="true">X</button>
+          <button type="button" class="vbtn" data-shape="T" aria-pressed="false">T</button>
+          <button type="button" class="vbtn" data-shape="I" aria-pressed="false">I</button>
+        </div>
         <button type="button" class="vbtn" data-act="dividers" aria-pressed="false">Dividers down</button>
         <button type="button" class="vbtn" data-act="extenders" aria-pressed="false">Extenders in</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
@@ -1448,12 +1458,21 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     parts.forEach(p=>{ if(p.key==='cap') p.on=down; });
     box.querySelector('[data-act=dividers]').setAttribute('aria-pressed',down);
     box.querySelector('[data-act=extenders]').setAttribute('aria-pressed',all('e'));
+    const up=group('d').filter(p=>!p.on).map(p=>p.key), keys=[...new Set(up)];
+    const opposite=keys.length===2&&keys[0].slice(1).replace(/-?1/g,n=>-n)===keys[1].slice(1);
+    const shape=keys.length===4?'X':keys.length===3?'T':opposite?'I':'';
+    box.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===shape));
   }
   if(box.id==='table'){
     for(const [act,k] of [['dividers','d'],['extenders','e']]) box.querySelector('[data-act='+act+']').addEventListener('click',()=>{
       const on=!group(k).every(p=>p.on); group(k).forEach(p=>p.on=on); sync();
     });
   }
+  // X = all four dividers up, T = three, I = two in a straight line
+  box.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
+    const down={X:[],T:['d-1-1'],I:['d-1-1','d11']}[b.dataset.shape];
+    group('d').forEach(p=>p.on=down.includes(p.key)); sync(); rest=Date.now()+4000;
+  }));
   // which divider or extender was clicked
   const ray=new THREE.Raycaster();
   function pick(e){
