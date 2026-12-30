@@ -413,6 +413,7 @@ nav{
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
 @media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}#lion .v-hint{display:none;}}
 .items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
+#night .v-hint{display:none;}
 .shots figure{margin:0;min-width:0;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
 .shots .soon{height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(138,160,185,.35);font-size:.7rem;opacity:.6;box-sizing:border-box;}
@@ -1011,7 +1012,16 @@ body::after{
   <article class="pcard solo">
     <div class="viewer model" id="night" data-model="nightstand.glb" aria-label="Adjustable Multifunctional Nightstand 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
+      <div class="items" role="group" aria-label="Nightstand moving parts">
+        <button type="button" class="vbtn" data-night="box" aria-pressed="false">Open box</button>
+        <button type="button" class="vbtn" data-night="base" aria-pressed="false">Open base</button>
+        <button type="button" class="vbtn" data-night="up" aria-pressed="false">Table ▲</button>
+        <button type="button" class="vbtn" data-night="down" aria-pressed="false">Table ▼</button>
+        <button type="button" class="vbtn" data-night="left" aria-pressed="false">◀ Hook</button>
+        <button type="button" class="vbtn" data-night="right" aria-pressed="false">Hook ▶</button>
+      </div>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="explode" aria-pressed="false">Take apart</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
       </div>
@@ -1390,6 +1400,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.id==='table') setupTable(m,c);
     if(box.id==='lion') setupLion(m,c);
     if(box.id==='rail') setupRail(m);
+    if(box.id==='night') setupNight(m);
     flipper.add(m);
     m.traverse(o=>{ if(o.userData.axis) hinges.push({o,home:o.position.clone(),axis:new THREE.Vector3().fromArray(o.userData.axis),out:new THREE.Vector3().fromArray(o.userData.out)}); });
     // very dim floor grid: locked to the model, scales with zoom
@@ -1599,6 +1610,78 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     railTo=on?(b.dataset.rail==='up'?.4:-.43):0;   // metres from the modelled height
   }));
 
+  // Nightstand: box lid, base compartment, sliding table and hook, take apart
+  let night=null;
+  function setupNight(m){
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    const meshes=[]; m.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+    m.rotation.x=0; m.position.set(0,0,0); m.updateMatrixWorld(true);   // measure in CAD coords (metres, Z up)
+    const pivot=V(.1049,.0296,1.816), lid=new THREE.Group(); lid.position.copy(pivot); m.add(lid); lid.updateMatrixWorld(true);
+    const parts=[];
+    for(const o of meshes){
+      const bb=new THREE.Box3(), at=o.geometry.attributes.position;
+      for(let i=0;i<at.count;i++) bb.expandByPoint(V().fromBufferAttribute(at,i).applyMatrix4(o.matrixWorld));
+      const c=bb.getCenter(V()), d=bb.getSize(V()), w=Math.max(d.x,d.y), lo=bb.min.z, hi=bb.max.z;
+      const mid=Math.abs(c.x)<.02&&Math.abs(c.y)<.02;
+      if(lo>1.75&&c.x>.1){ lid.attach(o); continue; }
+      const part={lift:0,table:0,hook:0,door:0};
+      if(lo>1.5) part.lift=1.25;                                  // top box
+      else if(lo>1.1&&hi>1.5) part.lift=1.15;                     // top pole
+      else if(lo>1.172&&hi<1.5) part.lift=.98;                    // trophy
+      else if(lo<.1&&hi>.6) part.lift=.42;                        // bottom pole
+      else if(hi<.135){ if(lo>.05&&c.y>.05){ part.door=1; part.lift=.08; } }   // compartment lid (else base)
+      else if(hi<.35) part.lift=.16;                              // chest
+      else if(w>.5){ part.table=1; part.lift=.42; }               // table top
+      else if(mid){ part.lift=.95; if(d.z>.3) rainbow(o); }       // speaker
+      else { part.table=1; part.lift=.52; if(bb.max.x>.4){ part.hook=1; part.lift=.42; } }
+      m.attach(o); part.o=o; part.home=o.position.clone(); parts.push(part);
+    }
+    m.rotation.x=-Math.PI/2; m.updateMatrixWorld(true);
+    m.position.sub(new THREE.Box3().setFromObject(m).getCenter(V()));
+    night={parts,lid,pivot,box:0,base:0,table:0,hook:0};
+  }
+  function rainbow(o){   // speaker lights, coloured around the cylinder as in the CAD model
+    const cad={value:o.matrixWorld.clone()};
+    o.material=o.material.clone();
+    o.material.onBeforeCompile=sh=>{
+      sh.uniforms.cad=cad;
+      sh.vertexShader='uniform mat4 cad;\nvarying vec3 vCad;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCad=(cad*vec4(position,1.)).xyz;');
+      sh.fragmentShader='varying vec3 vCad;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hue=fract(atan(vCad.y,vCad.x)/6.2831853+.15);\nvec3 rgb=clamp(abs(mod(hue*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);\ndiffuseColor.rgb=pow(mix(vec3(1.),rgb,.8),vec3(2.2));');
+    };
+  }
+  const nightBtns=box.querySelectorAll('[data-night]');
+  nightBtns.forEach(b=>b.addEventListener('click',()=>{
+    const on=b.getAttribute('aria-pressed')!=='true', k=b.dataset.night;
+    const pair={up:'down',down:'up',left:'right',right:'left'}[k];
+    if(pair) box.querySelector('[data-night='+pair+']').setAttribute('aria-pressed',false);
+    b.setAttribute('aria-pressed',on);
+  }));
+  if(box.id==='night'){
+    const apart=box.querySelector('[data-act=explode]');
+    apart.addEventListener('click',()=>apart.setAttribute('aria-pressed',apart.getAttribute('aria-pressed')!=='true'));
+  }
+  const nightOn=k=>box.querySelector('[data-night='+k+'][aria-pressed=true]')?1:0;
+  function moveNight(){
+    const n=night;
+    burst+=(pressed('explode')-burst)*.06;
+    n.box+=(1-nightOn('box')-n.box)*.06;          // the CAD model has the lid open: 0 = open, 1 = closed
+    n.base+=(nightOn('base')-n.base)*.06;
+    n.table+=((nightOn('up')*.2-nightOn('down')*.17)-n.table)*.06;
+    n.hook+=((nightOn('right')-nightOn('left'))*.1-n.hook)*.06;
+    for(const p of n.parts){
+      p.o.position.copy(p.home);
+      p.o.position.z+=p.lift*burst+p.table*n.table+p.door*n.base*.14;
+      p.o.position.y+=p.hook*n.hook;
+      p.o.position.x+=p.hook*.15*burst;
+    }
+    n.lid.position.copy(n.pivot).add(new THREE.Vector3(.0144,.0041,.009).multiplyScalar(n.box));
+    n.lid.position.z+=1.4*burst;
+    n.lid.quaternion.setFromAxisAngle(new THREE.Vector3(-.272,.962,0).normalize(),-2.637*n.box);
+    turn.scale.setScalar(baseScale/(1+.75*burst));
+    flipper.position.y=(flipper.rotation.x?1:-1)*.7*burst;
+    grid.position.y=gridY-.7*burst;
+  }
+
   // Full screen
   const fullBtn=box.querySelector('[data-act=full]');
   const home=document.createComment('viewer');
@@ -1633,6 +1716,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
     if(items) moveItems();
+    if(night) moveNight();
     if(rail.length){ railAt+=(railTo-railAt)*.06; for(const r of rail) r.o.position.z=r.z+railAt; }
     for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
     if(hinges.length){
