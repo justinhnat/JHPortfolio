@@ -4,9 +4,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Justin Hnat · Engineering Portfolio</title>
-<meta name="description" content="Engineering Portfolio of Justin Hnat, Penn State University Mechanical Engineering student."/>
+<meta name="description" content="Justin Hnat, Penn State Mechanical Engineering sophomore seeking Summer 2027 engineering internships. CAD, 3D printing and design projects."/>
 <meta property="og:title" content="Justin Hnat · PSU Portfolio"/>
-<meta property="og:description" content="Projects by Justin Hnat, Penn State ME student."/>
+<meta property="og:description" content="Penn State ME sophomore seeking Summer 2027 engineering internships."/>
 <meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -424,6 +424,10 @@ body.viewer-open{overflow:hidden;}
 .about-facts{list-style:none;margin-top:1.5rem;}
 .about-facts li{font-size:.9rem;line-height:1.8;padding:.55rem 0 .55rem 1rem;border-left:2px solid var(--cyan);margin-bottom:.6rem;}
 .about-facts b{color:var(--white);font-weight:600;}
+.about-text .interests{margin-top:1rem;}
+.hero-role .hero-seek{display:block;margin-top:.7rem;font-size:.75em;color:var(--text);}
+.certs{max-width:600px;margin:0 auto;padding:1rem 2rem 3rem;}
+.hero-btns{flex-wrap:wrap;justify-content:center;}
 @media(max-width:900px){.viewer.model{height:340px;}.pcard.row,.pcard.row.flip{grid-template-columns:1fr;}.pcard.row.flip .viewer{order:0;}}
 .pcard{
   display:grid;grid-template-columns:55% 45%;
@@ -809,6 +813,7 @@ body::after{
     <li><a href="#skills">Skills</a></li>
     <li><a href="#timeline">Experience</a></li>
     <li><a href="#contact">Contact</a></li>
+    <li><a href="https://github.com/justinhnat" target="_blank" rel="noopener">GitHub</a></li>
     <li><a href="https://www.linkedin.com/in/justin-hnat-747023349/" target="_blank" class="nav-linkedin" rel="noopener">LinkedIn ↗</a></li>
   </ul>
 </nav>
@@ -835,11 +840,15 @@ body::after{
     <span class="cyan">JUSTIN</span><br/>
     <span class="mag">HNAT</span>
   </h1>
-  <p class="hero-role">Sophomore · <span>Mechanical Engineering</span></p>
+  <p class="hero-role">Sophomore · <span>Mechanical Engineering</span><span class="hero-seek">Seeking Summer 2027 engineering internships · Open to relocation</span></p>
 
   <div class="hero-btns">
     <a href="#projects" class="btn-primary">View Projects</a>
     <a href="https://www.linkedin.com/in/justin-hnat-747023349/" target="_blank" class="btn-outline" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/justinhnat" target="_blank" class="btn-outline" rel="noopener">GitHub ↗</a>
+    <!-- Résumé button: upload resume.pdf (no address or phone), then remove these comment marks
+    <a href="resume.pdf" class="btn-outline" download="Justin-Hnat-Resume.pdf">Résumé ↓</a>
+    -->
   </div>
 
   <div class="hero-scroll-hint" aria-hidden="true">
@@ -864,11 +873,13 @@ body::after{
     </div>
     <div class="about-text">
       <h2>About <span>Me</span></h2>
-      <p>I'm Justin Hnat, a sophomore studying Mechanical Engineering at Penn State University. I'm interested in 3D design, rapid prototyping, and building software tools.</p>
+      <p>I'm a Mechanical Engineering sophomore at Penn State with a minor in Engineering Design. I like building things and then finding out if they actually work. When the first clips on our hanger broke, we went back, changed the design and printed it again.</p>
+      <p>I want to work on robotics, drones and autonomous systems, where I can design a part, prototype it and test it hands-on. I'm looking for a Summer 2027 engineering internship and I'm open to relocating.</p>
+      <div class="tags interests"><span class="tag">Robotics</span><span class="tag">Autonomous Systems</span><span class="tag">Drones</span><span class="tag">Mechanical Design</span><span class="tag">Rapid Prototyping</span><span class="tag">Product Development</span><span class="tag">Hands-on Testing</span></div>
       <ul class="about-facts">
         <li><b>B.S. Mechanical Engineering</b>, minor in Engineering Design. Expected May 2029.</li>
-        <li><b>Triangle Academic Excellence Award</b>, Fall 2026.</li>
-        <li><b>Involved in</b> Engineering House, ASME BattleBots, HackPSU, Nittany AI Student Society and THON.</li>
+        <li><b>Triangle Academic Excellence Award</b>.</li>
+        <li><b>Involved in</b> BattleBots, ASME, HackPSU, Nittany AI Student Society, Engineering House and THON.</li>
       </ul>
     </div>
   </div>
@@ -1049,6 +1060,18 @@ body::after{
   </div>
 </section>
 
+<!-- CERTIFICATIONS -->
+<div class="sec-head" id="certifications">
+  <p class="sec-eyebrow">// CERTIFICATIONS</p>
+  <h2>Certifications</h2>
+  <div class="sec-line"></div>
+</div>
+<section class="certs" aria-label="Certifications">
+  <ul class="about-facts">
+    <li><b>FAA Part 107 Remote Pilot</b><br/>Federal Aviation Administration certification for commercial drone operations.</li>
+  </ul>
+</section>
+
 <!-- TIMELINE -->
 <div class="sec-head" id="timeline">
   <p class="sec-eyebrow">// WORK_LOG.txt</p>
@@ -1067,7 +1090,7 @@ body::after{
       <div class="t-dot"></div>
       <div class="t-year">Aug 2026 – Present</div>
       <div class="t-title">Rush Chair · Triangle Fraternity</div>
-      <div class="t-desc">Organize recruitment, coordinate with professors to reach STEM students and present to residence halls. Recruited 16 new members.</div>
+      <div class="t-desc">Organize recruitment, coordinate with professors to reach STEM students and present to residence halls. Recruited 16 new members in Fall 2026.</div>
     </div>
     <div class="t-item">
       <div class="t-dot"></div>
@@ -1091,7 +1114,7 @@ body::after{
   <div class="sec-line"></div>
 </div>
 <section class="contact-section" aria-label="Contact">
-  <p class="contact-sub">Interested in collaborating, have questions about my work, or want to connect? Send a message below or reach out on LinkedIn.</p>
+  <p class="contact-sub">Hiring for Summer 2027, or have a question about a project? Send a message below or reach out on LinkedIn.</p>
   <form class="cform" id="cform" novalidate>
     <div>
       <input class="finput" type="text" id="fname" placeholder="Your Name" aria-label="Your name" autocomplete="name"/>
@@ -1115,6 +1138,7 @@ body::after{
   <div class="footer-uni">Penn State University · Mechanical Engineering · Class of 2029</div>
   <div class="footer-socials">
     <a href="https://www.linkedin.com/in/justin-hnat-747023349/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/justinhnat" target="_blank" rel="noopener">GitHub</a>
     <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
     <a href="#top">↑ Top</a>
