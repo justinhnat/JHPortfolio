@@ -1215,6 +1215,10 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if('fit' in box.dataset) m.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position;
       for(let i=0;i<a.count;i++) verts.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld)); });
     turn.add(m);
+    // very dim floor grid; turns with the model and scales with zoom
+    const grid=new THREE.GridHelper(Math.max(d.x,d.z)*1.8,24,0x8aa0b8,0x8aa0b8);
+    grid.material.transparent=true; grid.material.opacity=.12; grid.material.depthWrite=false;
+    grid.position.y=-d.y/2*1.02; turn.add(grid);
     turn.scale.setScalar(3*(+box.dataset.zoom||1)/Math.max(d.x,d.y,d.z));
     if('fit' in box.dataset){ pts=verts; fit(); }
   });
