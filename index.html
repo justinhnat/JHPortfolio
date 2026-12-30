@@ -1344,7 +1344,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   const turn=new THREE.Group(); scene.add(turn);
   const flipper=new THREE.Group(); turn.add(flipper);   // flips the model, not the ground
   let zoom=1, hinges=[], fold=0, apart=0;
-  let parts=[], chairs=[], model=null, press=null, hover=false, rest=0;
+  let parts=[], chairs=[], model=null, press=null;
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1392,12 +1392,8 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     drag=null;
     if(!model||!press||Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>6) return;
     const key=pick(e);
-    if(key){ const set=parts.filter(p=>p.key===key), on=!set[0].on; set.forEach(p=>p.on=on); sync(); rest=Date.now()+4000; }
+    if(key){ const set=parts.filter(p=>p.key===key), on=!set[0].on; set.forEach(p=>p.on=on); sync(); }
   });
-  if(box.id==='table'){   // hold still under the mouse so parts are easy to click
-    el.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hover=true; });
-    el.addEventListener('pointerleave',()=>hover=false);
-  }
   el.addEventListener('pointercancel',()=>drag=null);
   el.addEventListener('pointermove',e=>{
     if(!drag) return;
@@ -1471,7 +1467,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   // X = all four dividers up, T = three, I = two in a straight line
   box.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
     const down={X:[],T:['d-1-1'],I:['d-1-1','d11']}[b.dataset.shape];
-    group('d').forEach(p=>p.on=down.includes(p.key)); sync(); rest=Date.now()+4000;
+    group('d').forEach(p=>p.on=down.includes(p.key)); sync();
   }));
   // which divider or extender was clicked
   const ray=new THREE.Raycaster();
@@ -1527,7 +1523,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   new ResizeObserver(resize).observe(box); resize();
   (function tick(){
     requestAnimationFrame(tick);
-    if(!drag&&!hover&&Date.now()>rest){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
+    if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
     for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
     if(hinges.length){
