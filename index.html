@@ -414,7 +414,7 @@ nav{
 .viewer.model .vbtn:not(.mag)[aria-pressed="true"]{background:rgba(0,212,255,.22);border-color:var(--cyan);color:#fff;}
 @media(max-width:600px){#table .v-hint{bottom:auto;right:auto;top:44px;left:14px;}#lion .v-hint{display:none;}}
 .items{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:.4rem;z-index:2;}
-#night .v-hint,.viewer[data-part-num] .v-hint{display:none;}
+#night .v-hint,#jake .v-hint,.viewer[data-part-num] .v-hint{display:none;}
 .shots figure{margin:0;min-width:0;}
 .shots.wide{grid-template-columns:1fr;}
 .shots img{width:100%;height:130px;object-fit:contain;background:#05080f;display:block;}
@@ -428,6 +428,12 @@ nav{
 @media(max-width:900px){.duo{grid-template-columns:1fr;}}
 .skills-section .skills-grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:0 auto;}
 @media(max-width:600px){.skills-section{padding-left:1rem;padding-right:1rem;}.skills-section .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}.skills-section .skill-card{padding-left:.4rem;padding-right:.4rem;}.skills-section .skill-name{font-size:.75rem;letter-spacing:.03em;overflow-wrap:anywhere;}}
+.sketches{margin:auto;width:min(960px,94vw);max-height:90vh;padding:1rem;background:#05080f;color:inherit;border:1px solid var(--cyan);overflow:auto;}
+.sketches::backdrop{background:rgba(0,0,0,.8);}
+.sketches form{display:flex;justify-content:flex-end;position:sticky;top:0;}
+.sketches figure{margin:.8rem 0 0;}
+.sketches img{width:100%;height:auto;display:block;background:#fff;}
+.sketches figcaption{font-size:.75rem;color:#c8d6e8;margin-top:.3rem;}
 .viewer.model.full{position:fixed;inset:0;height:auto;z-index:6000;touch-action:none;}
 .viewer.model.full canvas{touch-action:none;}
 body.viewer-open{overflow:hidden;}
@@ -1126,8 +1132,10 @@ body::after{
     <div class="viewer model" id="jake" data-model="minifigure.glb" data-zoom="0.82" aria-label="Basic minifigure 3D model">
       <span class="v-badge" aria-hidden="true">◈ LIVE 3D</span>
       <div class="v-controls">
+        <button type="button" class="vbtn" data-act="explode" aria-pressed="false">Take apart</button>
         <button type="button" class="vbtn" data-act="flip" aria-pressed="false">⇅ Flip</button>
         <button type="button" class="vbtn mag" data-act="full" aria-pressed="false">⛶ Full</button>
+        <button type="button" class="vbtn" data-open="jake-sketches">Sketches</button>
       </div>
       <span class="v-hint" aria-hidden="true">Drag to rotate · Full to zoom</span>
     </div>
@@ -1146,6 +1154,12 @@ body::after{
   </div>
   <p style="text-align:center">More CAD projects coming soon.</p>
 </section>
+
+<dialog class="sketches" id="jake-sketches" aria-label="Minifigure sketches and drawings">
+  <form method="dialog"><button class="vbtn mag">✕ Close</button></form>
+  <figure><img src="torso-drawing.png" alt="Fusion 360 engineering drawing of the minifigure torso" loading="lazy"><figcaption>Torso drawing (Fusion 360, EDSGN 100, Summer 2025)</figcaption></figure>
+  <figure><img src="minifigure-corrections.jpg" alt="Dimensioned hand sketches of the basic minifigure with corrections in blue" loading="lazy"><figcaption>Hand sketches, corrections in blue</figcaption></figure>
+</dialog>
 
 <!-- SKILLS -->
 <div class="sec-head" id="skills">
@@ -1434,7 +1448,10 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
   const turn=new THREE.Group(); scene.add(turn);
   const flipper=new THREE.Group(); turn.add(flipper);   // flips the model, not the ground
   let zoom=1, hinges=[], fold=0, apart=0;
-  let parts=[], chairs=[], model=null, press=null;
+  let parts=[], chairs=[], model=null, press=null, jake=null;
+  box.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.open).showModal()));
+  const apartBtn=box.id==='jake'&&box.querySelector('[data-act=explode]');
+  if(apartBtn) apartBtn.addEventListener('click',()=>apartBtn.setAttribute('aria-pressed',apartBtn.getAttribute('aria-pressed')!=='true'));
 
   // data-fit: model sways instead of spinning, sized to fill the box
   let pts=null;
@@ -1466,6 +1483,7 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(box.id==='table') setupTable(m,c);
     if(box.id==='lion') setupLion(m,c);
     if(box.id==='rail') setupRail(m);
+    if(box.id==='jake') jake=[['head',.055],['torso',.025]].map(([n,lift])=>({o:m.getObjectByName(n),lift}));
     if(box.id==='night') setupNight(m);
     if(box.dataset.partNum){   // b = the part I started from, a = my redesign
       const num=box.dataset.partNum, pieces={};
@@ -1814,6 +1832,13 @@ document.querySelectorAll('.viewer.model').forEach(function(box){
     if(!drag){ if('fit' in box.dataset){ ry-=.4*Math.sin(t); ry+=.4*Math.sin(t+=.008); } else ry+=.003; }   // carries on from where you left it
     turn.rotation.set(rx,ry,0);
     if(items) moveItems();
+    if(jake){
+      burst+=(pressed('explode')-burst)*.07;
+      for(const p of jake) p.o.position.z=p.lift*burst;
+      turn.scale.setScalar(baseScale/(1+.42*burst));
+      flipper.position.y=(flipper.rotation.x?1:-1)*.06*burst;
+      grid.position.y=gridY-.06*burst;
+    }
     if(night) moveNight();
     if(rail.length){ railAt+=(railTo-railAt)*.06; for(const r of rail) r.o.position.z=r.z+railAt; }
     for(const p of parts){ p.t+=((p.on?1:0)-p.t)*.08; p.o.position.copy(p.home).addScaledVector(p.move,p.t); }
