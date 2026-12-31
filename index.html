@@ -440,6 +440,11 @@ nav{
 #lion .vbtn[data-item="football"]{color:#e07b00;border-color:rgba(224,123,0,.4);}
 @media(hover:hover){#lion .vbtn[data-item="football"]:hover{border-color:#ff8c00;box-shadow:0 0 8px rgba(255,140,0,.25);}}
 #lion .vbtn[data-item="football"][aria-pressed="true"]{background:rgba(255,140,0,.28);border-color:#ff8c00;color:#fff;box-shadow:0 0 8px rgba(255,140,0,.35);}
+@media(max-width:900px){.pcard.row,.pcard.row.flip{grid-template-columns:minmax(0,1fr);}.pcard.row>*{min-width:0;}.pcard.row h3{overflow-wrap:anywhere;}}
+@media(max-width:600px){.pcard.row h3{font-size:1.35rem;letter-spacing:.03em;}}
+/* the drag hint collides with the buttons on narrow viewers */
+.duo .viewer.model:not(.full) .v-hint{display:none;}
+@media(max-width:600px){.viewer.model:not(#table) .v-hint{display:none;}}
 .viewer.model.full{position:fixed;inset:0;height:auto;z-index:6000;touch-action:none;}
 .viewer.model.full canvas{touch-action:none;}
 body.viewer-open{overflow:hidden;}
@@ -748,6 +753,7 @@ footer{
 .footer-socials{
   display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;
 }
+@media(max-width:600px){.footer-socials{flex-wrap:wrap;justify-content:center;padding:0 1rem;row-gap:.8rem;}.footer-socials a{white-space:nowrap;}}
 .footer-socials a{
   font-family:'JetBrains Mono',monospace;font-size:.65rem;
   letter-spacing:.14em;text-transform:uppercase;
